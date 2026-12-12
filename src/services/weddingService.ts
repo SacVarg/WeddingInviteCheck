@@ -1,6 +1,13 @@
 import { addDoc, collection, deleteDoc, doc, getDoc, runTransaction, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import type { Guest, GuestInput, GuestCategory } from '../types';
+
+const PIN_HASH_NAMESPACE = 'merin-gheevar-wedding-space-v1:';
+export async function deriveWeddingId(pin: string): Promise<string> {
+  const bytes = new TextEncoder().encode(PIN_HASH_NAMESPACE + pin);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
 export const DEFAULT_CATEGORIES = [
   { name: "Bride's Friends", color: '#c77f83' },
   { name: "Sister's Friends", color: '#b98b70' },
@@ -16,15 +23,17 @@ function requireDb() {
 export function categoryId(name: string): string {
   return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
-export async function createWedding(code: string, title: string): Promise<void> {
+export async function createWedding(spaceId: string, title: string): Promise<void> {
   const firestore = requireDb();
-  await setDoc(doc(firestore, 'weddings', code, 'meta', 'settings'), { title: title.trim() || 'Merin & Gheevar', createdAt: serverTimestamp() });
+  const settingsRef = doc(firestore, 'weddings', spaceId, 'meta', 'settings');
+  if ((await getDoc(settingsRef)).exists()) throw new Error('That PIN is already in use. Please choose a different PIN.');
+  await setDoc(settingsRef, { title: title.trim() || 'Merin & Gheevar', createdAt: serverTimestamp() });
   await Promise.all(DEFAULT_CATEGORIES.map((category) =>
-    setDoc(doc(firestore, 'weddings', code, 'categories', categoryId(category.name)), category),
+    setDoc(doc(firestore, 'weddings', spaceId, 'categories', categoryId(category.name)), category),
   ));
 }
-export async function weddingExists(code: string): Promise<boolean> {
-  const settings = await getDoc(doc(requireDb(), 'weddings', code, 'meta', 'settings'));
+export async function weddingExists(spaceId: string): Promise<boolean> {
+  const settings = await getDoc(doc(requireDb(), 'weddings', spaceId, 'meta', 'settings'));
   return settings.exists();
 }
 export async function saveGuest(code: string, guest: GuestInput, existing?: Guest, editor?: string): Promise<void> {

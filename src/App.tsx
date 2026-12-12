@@ -80,7 +80,7 @@ function WorkspaceRoute({code,name,setName,mode,toggleMode,leave}:{
   };
   if(!code)return <Navigate to="/" replace />;
   return <Box className="workspace-wrap">
-    <AppHeader title={title} name={name||'Family'} code={code} mode={mode} onModeToggle={toggleMode} onLeave={leave} onExport={exportCsv} onSettings={()=>setTab(2)} />
+    <AppHeader title={title} name={name||'Family'} mode={mode} onModeToggle={toggleMode} onLeave={leave} onExport={exportCsv} onSettings={()=>setTab(2)} />
     <Box className="workspace-content">
       <Box sx={{borderBottom:1,borderColor:'divider',mb:2.8}}>
         <Tabs value={tab} onChange={(_event,value:number)=>setTab(value)} variant="scrollable" allowScrollButtonsMobile>
@@ -92,7 +92,7 @@ function WorkspaceRoute({code,name,setName,mode,toggleMode,leave}:{
       {loading?<LoadingScreen label="Bringing your family’s guest list together…"/>:error?<Alert severity="error" sx={{borderRadius:3}}>{error}</Alert>:<>
         {tab===0&&<Dashboard guests={guests} categories={categories}/>}
         {tab===1&&<GuestList guests={guests} categories={categories} editorName={name} onSave={updateGuest} onDelete={removeGuest} onAddCategory={addCategory} onQuickToggle={quickToggle}/>}
-        {tab===2&&<SettingsPanel name={name} code={code} categories={categories} onNameChange={saveName} onAddCategory={addCategory} onExport={exportCsv} onLeave={leave}/>}
+        {tab===2&&<SettingsPanel name={name} categories={categories} onNameChange={saveName} onAddCategory={addCategory} onExport={exportCsv} onLeave={leave}/>}
       </>}
     </Box>
     <Box className="workspace-footer"><span>✦</span> Made with love, for Merin & Gheevar <span>✦</span></Box>
