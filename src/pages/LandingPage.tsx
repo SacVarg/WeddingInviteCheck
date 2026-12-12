@@ -3,13 +3,13 @@ import { Alert, Box, Button, Checkbox, FormControlLabel, IconButton, InputAdornm
 import { ArrowForward, ContentCopy, IosShare, LockOutlined, StarsRounded, Visibility, VisibilityOff } from '@mui/icons-material';
 import { cardSx } from '../theme/createAppTheme';
 interface Props {
-  configured: boolean; error?: string | null;
+  configured: boolean; setupExists: boolean; error?: string | null;
   onCreate: (pin:string,title:string,remember:boolean) => Promise<string>;
   onJoin: (pin:string,remember:boolean) => Promise<string>;
   onEnter: (spaceId:string,remember:boolean) => void;
 }
 const isValidPin = (pin:string) => /^\d{6}$/.test(pin) && !/^([0-9])\1{5}$/.test(pin) && !['123456','654321','000000'].includes(pin);
-export function LandingPage({ configured, error, onCreate, onJoin, onEnter }:Props) {
+export function LandingPage({ configured, setupExists, error, onCreate, onJoin, onEnter }:Props) {
   const [title,setTitle] = useState('Merin & Gheevar');
   const [createPin,setCreatePin] = useState('');
   const [confirmPin,setConfirmPin] = useState('');
@@ -47,7 +47,7 @@ export function LandingPage({ configured, error, onCreate, onJoin, onEnter }:Pro
     } finally { setBusy(false); }
   };
   const share = async () => {
-    const text = `Join the Merin & Gheevar wedding guest list with this six-digit PIN: ${createdPin}. Share this PIN with your family.`;
+    const text = `Join the Merin & Gheevar family space with this six-digit PIN: ${createdPin}. Share this PIN with your family.`;
     if (navigator.share) { try { await navigator.share({ title: title || 'Wedding guest list', text }); } catch { /* dismissed */ } }
     else { try { await navigator.clipboard.writeText(text); setNotice('PIN copied. You can now share it with your family.'); } catch { setNotice('Copy is not available in this browser.'); } }
   };
@@ -61,36 +61,34 @@ export function LandingPage({ configured, error, onCreate, onJoin, onEnter }:Pro
     </Box>
     {!configured && <Alert severity="warning" sx={{ mb:2,borderRadius:3 }}>Firebase needs to be connected before the family can share a list. Add the six environment values described in the README, then rebuild the site.</Alert>}
     {error && <Alert severity="error" sx={{ mb:2,borderRadius:3 }}>{error}</Alert>}
-    <Box sx={{ display:'grid',gridTemplateColumns:{xs:'1fr',md:'1fr 1fr'},gap:1.8,maxWidth:850,mx:'auto' }}>
+    <Box sx={{maxWidth:560,mx:'auto'}}>
       <Paper sx={{ ...cardSx,p:{xs:2.3,sm:3},borderRadius:4 }}>
-        <Box className="option-number">01 <span>START SOMETHING TOGETHER</span></Box>
-        {!createdPin ? <Stack spacing={1.8}>
-          <Box><Typography variant="h5" sx={{mb:.5}}>Create a wedding space</Typography><Typography variant="body2" color="text.secondary">Start a shared list and invite your family to help.</Typography></Box>
-          <TextField label="Wedding title" value={title} onChange={(e)=>setTitle(e.target.value)} />
-          <TextField label="Choose a 6-digit PIN" value={createPin} onChange={e=>setCreatePin(e.target.value.replace(/\D/g,'').slice(0,6))} type={showPin?'text':'password'} inputProps={{inputMode:'numeric',pattern:'[0-9]*',maxLength:6}} InputProps={{endAdornment:visibilityAdornment}} sx={pinFieldSx} />
-          <TextField label="Enter the PIN again" value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\D/g,'').slice(0,6))} type={showPin?'text':'password'} inputProps={{inputMode:'numeric',pattern:'[0-9]*',maxLength:6}} sx={pinFieldSx} />
-          <Typography variant="body2" color="text.secondary">Share this PIN with your family.</Typography>
-          <FormControlLabel control={<Checkbox checked={remember} onChange={e=>setRemember(e.target.checked)} size="large"/>} label="Remember me on this device" />
-          <Button variant="contained" size="large" sx={{minHeight:56,fontSize:16}} endIcon={<ArrowForward />} onClick={()=>void createSpace()} disabled={!configured || busy || createPin.length!==6 || confirmPin.length!==6}>Create wedding space</Button>
+        {!setupExists ? <Stack spacing={1.8}>
+          <Box><Typography variant="h5" sx={{mb:.5}}>Create your family space</Typography><Typography variant="body2" color="text.secondary">Start one shared list and invite your family to help.</Typography></Box>
+          {!createdPin ? <>
+            <TextField label="Wedding title" value={title} onChange={(e)=>setTitle(e.target.value)} />
+            <TextField label="Choose a 6-digit PIN" value={createPin} onChange={e=>setCreatePin(e.target.value.replace(/\\D/g,'').slice(0,6))} type={showPin?'text':'password'} inputProps={{inputMode:'numeric',pattern:'[0-9]*',maxLength:6}} InputProps={{endAdornment:visibilityAdornment}} sx={pinFieldSx} />
+            <TextField label="Enter the PIN again" value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\\D/g,'').slice(0,6))} type={showPin?'text':'password'} inputProps={{inputMode:'numeric',pattern:'[0-9]*',maxLength:6}} sx={pinFieldSx} />
+            <Typography variant="body2" color="text.secondary">Share this PIN with your family.</Typography>
+            <FormControlLabel control={<Checkbox checked={remember} onChange={e=>setRemember(e.target.checked)} size="large"/>} label="Remember me on this device" />
+            <Button variant="contained" size="large" sx={{minHeight:56,fontSize:16}} endIcon={<ArrowForward />} onClick={()=>void createSpace()} disabled={!configured || busy || createPin.length!==6 || confirmPin.length!==6}>Create family space</Button>
+          </> : <>
+            <Typography variant="body2" color="text.secondary">Your family space is ready. Share this PIN with your family.</Typography>
+            <Paper variant="outlined" sx={{p:1.8,bgcolor:'action.hover',textAlign:'center',borderRadius:3}}><Typography className="family-code">{createdPin}</Typography></Paper>
+            <Stack direction="row" spacing={1}><Button variant="outlined" fullWidth startIcon={<ContentCopy />} onClick={()=>void copy()}>Copy PIN</Button><Button variant="outlined" fullWidth startIcon={<IosShare />} onClick={()=>void share()}>Share PIN</Button></Stack>
+            <Button variant="contained" sx={{minHeight:56}} endIcon={<ArrowForward />} onClick={()=>onEnter(createdId,remember)}>Enter family space</Button>
+          </>}
         </Stack> : <Stack spacing={1.8}>
-          <Box><Typography variant="h5" sx={{mb:.5}}>Your space is ready</Typography><Typography variant="body2" color="text.secondary">Share this PIN with your family.</Typography></Box>
-          <Paper variant="outlined" sx={{p:1.8,bgcolor:'action.hover',textAlign:'center',borderRadius:3}}><Typography className="family-code">{createdPin}</Typography></Paper>
-          <Stack direction="row" spacing={1}><Button variant="outlined" fullWidth startIcon={<ContentCopy />} onClick={()=>void copy()}>Copy PIN</Button><Button variant="outlined" fullWidth startIcon={<IosShare />} onClick={()=>void share()}>Share PIN</Button></Stack>
-          <Button variant="contained" sx={{minHeight:56}} endIcon={<ArrowForward />} onClick={()=>onEnter(createdId,remember)}>Enter wedding space</Button>
+          <Box><Typography variant="h5" sx={{mb:.5}}>Enter your PIN</Typography><Typography variant="body2" color="text.secondary">Your family already has a space. Enter the PIN you were given.</Typography></Box>
+          <TextField label="6-digit PIN" placeholder="• • • • • •" value={joinPin} onChange={e=>{const value=e.target.value.replace(/\\D/g,'').slice(0,6);setJoinPin(value);if(value.length===6)void joinSpace(value);}} type={showPin?'text':'password'} inputProps={{inputMode:'numeric',pattern:'[0-9]*',maxLength:6,autoComplete:'one-time-code'}} InputProps={{endAdornment:visibilityAdornment}} sx={pinFieldSx} />
+          <FormControlLabel control={<Checkbox checked={remember} onChange={e=>setRemember(e.target.checked)} size="large"/>} label="Remember me on this device" />
+          <Button variant="contained" size="large" sx={{minHeight:56,fontSize:16}} endIcon={<ArrowForward />} onClick={()=>void joinSpace()} disabled={!configured || busy || joinPin.length!==6 || coolingDown}>Join family space</Button>
+          {coolingDown&&<Typography color="error" variant="body2">Please wait {Math.ceil((blockedUntil-now)/1000)} seconds before trying again.</Typography>}
+          <Typography variant="body2" color="text.secondary">Forgot the PIN? Please ask the family member who set up this space.</Typography>
         </Stack>}
       </Paper>
-      <Paper sx={{ ...cardSx,p:{xs:2.3,sm:3},borderRadius:4 }}>
-        <Box className="option-number">02 <span>YOU’VE BEEN INVITED</span></Box>
-        <Stack spacing={1.8}>
-          <Box><Typography variant="h5" sx={{mb:.5}}>Join with PIN</Typography><Typography variant="body2" color="text.secondary">Enter the six numbers your family shared with you.</Typography></Box>
-          <TextField label="6-digit PIN" placeholder="• • • • • •" value={joinPin} onChange={e=>{const value=e.target.value.replace(/\D/g,'').slice(0,6);setJoinPin(value);if(value.length===6)void joinSpace(value);}} type={showPin?'text':'password'} inputProps={{inputMode:'numeric',pattern:'[0-9]*',maxLength:6,autoComplete:'one-time-code'}} InputProps={{endAdornment:visibilityAdornment}} sx={pinFieldSx} />
-          <FormControlLabel control={<Checkbox checked={remember} onChange={e=>setRemember(e.target.checked)} size="large"/>} label="Remember me on this device" />
-          <Button variant="outlined" size="large" sx={{minHeight:56,fontSize:16}} endIcon={<ArrowForward />} onClick={()=>void joinSpace()} disabled={!configured || busy || joinPin.length!==6 || coolingDown}>Join wedding space</Button>
-          {coolingDown&&<Typography color="error" variant="body2">Please wait {Math.ceil((blockedUntil-now)/1000)} seconds before trying again.</Typography>}
-        </Stack>
-      </Paper>
     </Box>
-    {notice && <Alert severity="info" sx={{maxWidth:850,mx:'auto',mt:2,borderRadius:3,fontSize:15}}>{notice}</Alert>}
+    {notice && <Alert severity="info" sx={{maxWidth:560,mx:'auto',mt:2,borderRadius:3,fontSize:15}}>{notice}</Alert>}
     <Stack direction="row" justifyContent="center" alignItems="center" spacing={.8} sx={{mt:3,mb:1}}>
       <LockOutlined sx={{fontSize:18,color:'text.secondary'}}/><Typography variant="body2" color="text.secondary">Only people with your family PIN can open this list.</Typography>
     </Stack>
