@@ -26,8 +26,11 @@ export function categoryId(name: string): string {
 export async function createWedding(spaceId: string, title: string): Promise<void> {
   const firestore = requireDb();
   const settingsRef = doc(firestore, 'weddings', spaceId, 'meta', 'settings');
-  if ((await getDoc(settingsRef)).exists()) throw new Error('That PIN is already in use. Please choose a different PIN.');
-  await setDoc(settingsRef, { title: title.trim() || 'Merin & Gheevar', createdAt: serverTimestamp() });
+  await runTransaction(firestore, async (transaction) => {
+    const existing = await transaction.get(settingsRef);
+    if (existing.exists()) throw new Error('That PIN is already in use. Please choose a different PIN.');
+    transaction.set(settingsRef, { title: title.trim() || 'Merin & Gheevar', createdAt: serverTimestamp() });
+  });
   await Promise.all(DEFAULT_CATEGORIES.map((category) =>
     setDoc(doc(firestore, 'weddings', spaceId, 'categories', categoryId(category.name)), category),
   ));
