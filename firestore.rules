@@ -1,0 +1,19 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A wedding code is the shared capability for its nested data.
+    // Do not allow collection queries against /weddings itself.
+    match /weddings/{code} {
+      allow get: if request.auth != null;
+      allow list: if false;
+
+      // Match documents in named subcollections (meta, guests, categories).
+      // Requiring a collection/document pair prevents the wildcard from
+      // accidentally granting list access to the top-level weddings collection.
+      match /{collection}/{document=**} {
+        allow read, write: if request.auth != null;
+      }
+    }
+  }
+}
