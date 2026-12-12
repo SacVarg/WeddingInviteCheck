@@ -67,8 +67,8 @@ export function LandingPage({ configured, setupExists, error, onCreate, onJoin, 
           <Box><Typography variant="h5" sx={{mb:.5}}>Create your family space</Typography><Typography variant="body2" color="text.secondary">Start one shared list and invite your family to help.</Typography></Box>
           {!createdPin ? <>
             <TextField label="Wedding title" value={title} onChange={(e)=>setTitle(e.target.value)} />
-            <TextField label="Choose a 6-digit PIN" value={createPin} onChange={e=>setCreatePin(e.target.value.replace(/\\D/g,'').slice(0,6))} type={showPin?'text':'password'} inputProps={{inputMode:'numeric',pattern:'[0-9]*',maxLength:6}} InputProps={{endAdornment:visibilityAdornment}} sx={pinFieldSx} />
-            <TextField label="Enter the PIN again" value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\\D/g,'').slice(0,6))} type={showPin?'text':'password'} inputProps={{inputMode:'numeric',pattern:'[0-9]*',maxLength:6}} sx={pinFieldSx} />
+            <TextField label="Choose a 6-digit PIN" value={createPin} onChange={e=>setCreatePin(e.target.value.replace(/\D/g,'').slice(0,6))} type={showPin?'text':'password'} inputProps={{inputMode:'numeric',pattern:'[0-9]*',maxLength:6}} InputProps={{endAdornment:visibilityAdornment}} sx={pinFieldSx} />
+            <TextField label="Enter the PIN again" value={confirmPin} onChange={e=>setConfirmPin(e.target.value.replace(/\D/g,'').slice(0,6))} type={showPin?'text':'password'} inputProps={{inputMode:'numeric',pattern:'[0-9]*',maxLength:6}} sx={pinFieldSx} />
             <Typography variant="body2" color="text.secondary">Share this PIN with your family.</Typography>
             <FormControlLabel control={<Checkbox checked={remember} onChange={e=>setRemember(e.target.checked)} size="large"/>} label="Remember me on this device" />
             <Button variant="contained" size="large" sx={{minHeight:56,fontSize:16}} endIcon={<ArrowForward />} onClick={()=>void createSpace()} disabled={!configured || busy || createPin.length!==6 || confirmPin.length!==6}>Create family space</Button>
@@ -80,7 +80,7 @@ export function LandingPage({ configured, setupExists, error, onCreate, onJoin, 
           </>}
         </Stack> : <Stack spacing={1.8}>
           <Box><Typography variant="h5" sx={{mb:.5}}>Enter your PIN</Typography><Typography variant="body2" color="text.secondary">Your family already has a space. Enter the PIN you were given.</Typography></Box>
-          <TextField label="6-digit PIN" placeholder="• • • • • •" value={joinPin} onChange={e=>{const value=e.target.value.replace(/\\D/g,'').slice(0,6);setJoinPin(value);if(value.length===6)void joinSpace(value);}} type={showPin?'text':'password'} inputProps={{inputMode:'numeric',pattern:'[0-9]*',maxLength:6,autoComplete:'one-time-code'}} InputProps={{endAdornment:visibilityAdornment}} sx={pinFieldSx} />
+          <TextField label="6-digit PIN" placeholder="• • • • • •" value={joinPin} onChange={e=>{const value=e.target.value.replace(/\D/g,'').slice(0,6);setJoinPin(value);if(value.length===6)void joinSpace(value);}} type={showPin?'text':'password'} inputProps={{inputMode:'numeric',pattern:'[0-9]*',maxLength:6,autoComplete:'one-time-code'}} InputProps={{endAdornment:visibilityAdornment}} sx={pinFieldSx} />
           <FormControlLabel control={<Checkbox checked={remember} onChange={e=>setRemember(e.target.checked)} size="large"/>} label="Remember me on this device" />
           <Button variant="contained" size="large" sx={{minHeight:56,fontSize:16}} endIcon={<ArrowForward />} onClick={()=>void joinSpace()} disabled={!configured || busy || joinPin.length!==6 || coolingDown}>Join family space</Button>
           {coolingDown&&<Typography color="error" variant="body2">Please wait {Math.ceil((blockedUntil-now)/1000)} seconds before trying again.</Typography>}
