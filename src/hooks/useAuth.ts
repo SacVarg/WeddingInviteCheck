@@ -5,16 +5,17 @@ interface AuthState { user: User | null; ready: boolean; error: string | null; }
 export function useAuth(): AuthState {
   const [state, setState] = useState<AuthState>({ user: null, ready: false, error: null });
   useEffect(() => {
-    if (!isFirebaseConfigured || !auth) {
+    const firebaseAuth = auth;
+    if (!isFirebaseConfigured || !firebaseAuth) {
       setState({ user: null, ready: true, error: null }); return;
     }
     let active = true; let signingIn = false;
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(firebaseAuth, (user) => {
       if (!active) return;
       if (user) setState({ user, ready: true, error: null });
       else if (!signingIn) {
         signingIn = true;
-        void signInAnonymously(auth).catch((error: unknown) => {
+        void signInAnonymously(firebaseAuth).catch((error: unknown) => {
           if (!active) return;
           setState({ user: null, ready: true, error: error instanceof Error ? error.message : 'Anonymous sign-in failed.' });
         });
