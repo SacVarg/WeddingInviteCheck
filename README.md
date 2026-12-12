@@ -1,6 +1,6 @@
 # Merin & Gheevar — Wedding Invitation Tracker
 
-A shared, family-friendly guest list built with React, Vite, TypeScript, Material UI, Firebase Anonymous Authentication, and Cloud Firestore. Family members use one shared six-digit PIN; no email, password, or personal account is required.
+A shared, family-friendly guest list built with React, Vite, TypeScript, Material UI, Firebase Anonymous Authentication, and Cloud Firestore. Family members use one shared six-digit PIN; the app supports exactly one shared family space. No email, password, or personal account is required.
 
 ## Project structure
 
@@ -33,8 +33,8 @@ The repository contains no Firebase project values. The app reads all six values
 1. In the [Firebase console](https://console.firebase.google.com/), open the Firebase project you want to use (or create one).
 2. In **Project settings → General → Your apps**, register a Web app and copy its configuration values.
 3. In **Build → Authentication → Get started → Sign-in method**, enable **Anonymous** sign-in. The app signs in anonymously in the background; family members never see an account or password screen.
-4. In **Build → Firestore Database**, create a database if you have not already. The app uses `weddings/{code}/meta/settings`, `weddings/{code}/guests/{guestId}`, and `weddings/{code}/categories/{categoryId}`.
-5. The `firestore.rules` file is included for reference. The project rules already published in your Firebase project can remain as they are. The rules in this repository require an authenticated session for documents under a wedding code and explicitly deny listing the top-level `weddings` collection.
+4. In **Build → Firestore Database**, create a database if you have not already. The app uses the global `meta/setup` marker plus `weddings/{hashedSpaceId}/meta/settings`, `weddings/{hashedSpaceId}/guests/{guestId}`, and `weddings/{hashedSpaceId}/categories/{categoryId}`.
+5. Publish the updated `firestore.rules` from this repository in **Firestore Database → Rules**. The global `meta/setup` marker can be read and created once, but cannot be updated or deleted from the client. The top-level `weddings` collection cannot be listed, and space root documents cannot be read directly.
 
 ### Local environment file (optional)
 
@@ -95,19 +95,31 @@ The workflow grants `contents: read`, `pages: write`, and `id-token: write`, ins
 
 ## Using the wedding space
 
-1. Open the site and choose **Create a wedding space**. Set the wedding title, then create the space.
-2. Choose a six-digit PIN and enter it twice to confirm. Avoid easy PINs such as repeated digits or counting sequences. Share this PIN with your family; there are no accounts or roles.
+1. The first person opens the site and sees **Create your family space**. Set the wedding title and choose a six-digit PIN. Only one family space can be created while the setup marker exists; everyone else sees **Enter your PIN**.
+2. Enter the PIN twice to confirm. Avoid easy PINs such as repeated digits or counting sequences. Share this PIN with your family; there are no accounts or roles.
 3. On each device, choose **Join with PIN** and enter the same six digits. The app opens the space as soon as all six digits are entered.
 4. The first time on each device, enter a display name such as Bride, Sister, or Mom. The name is saved in that browser and appears as the added-by label. It can be changed in **Settings**.
 5. Add guests or households, update invitation status and headcounts, and use the overview and list filters to coordinate together. Changes sync live through Firestore listeners.
 6. Use **Export guest list to CSV** from the header menu or Settings to keep a spreadsheet copy.
 
-The PIN is intentionally the shared capability: **anyone with the PIN has full read and write access to that wedding space**. A six-digit PIN is a convenience lock, not strong security. Share it only with people you trust. If the PIN leaks, create a new wedding space with a different PIN, export the old list to CSV, and use that export to rebuild the list in the new space. Leaving a space only clears its saved space ID on the current device; it does not delete the shared data. When “Remember me on this device” is on (the default), only the SHA-256-derived space ID is saved in local storage, never the PIN.
+The app has **one shared family space only**. The PIN is intentionally the shared capability: **anyone with the PIN has full access to the space**, including reading and changing the guest list. A six-digit PIN is a convenience lock, not strong security. Share it only with people you trust. Leaving a space only clears its saved space ID on the current device; it does not delete the shared data. When “Remember me on this device” is on (the default), only the SHA-256-derived space ID is saved in local storage, never the PIN.
+
+## Existing-space migration and reset
+
+The existing family space was created before the global setup marker was introduced. Add the marker once by hand in the Firebase console so the updated app recognises it and does not offer a second creation flow:
+
+- Collection: `meta`
+- Document ID: `setup`
+- Fields: `created` (boolean) = `true`; `createdAt` (timestamp) = the current date/time
+
+Do not add a PIN or hashed space ID to this marker. Adding this marker does not alter or delete the existing wedding data.
+
+To intentionally reset the space: export the guest list to CSV, then in the Firebase console delete the `meta/setup` marker and the existing space document tree under `weddings/{hashedSpaceId}` (including its subcollections). Only then can a new space be created with a new PIN. Keep the CSV export so you can restore the list.
 
 ## Data and security notes
 
 - Anonymous Firebase Authentication provides a signed-in session for Firestore rules. It is not a user identity system.
-- Data is scoped below `weddings/{code}`. The rules do not grant listing access to the top-level `weddings` collection.
+- Data is scoped below `weddings/{hashedSpaceId}`. Space IDs are SHA-256-derived from the PIN; the app never displays or lists them. Firestore rules deny listing the top-level `weddings` collection and deny direct reads of space root documents.
 - Do not put sensitive personal information in guest notes. Anyone with the wedding code can read and change the list.
 - The app does not initialize Firebase Analytics.
 
