@@ -2,16 +2,23 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // A wedding code is the shared capability for its nested data.
-    // Do not allow collection queries against /weddings itself.
-    match /weddings/{code} {
-      allow get: if request.auth != null;
+    // The one-time setup marker is readable, may be created once, and is immutable.
+    // It contains only { created: true, createdAt: timestamp }.
+    match /meta/setup {
+      allow get: if true;
       allow list: if false;
+      allow create: if request.resource.data.keys().hasOnly(['created', 'createdAt'])
+                    && request.resource.data.keys().hasAll(['created', 'createdAt'])
+                    && request.resource.data.created == true
+                    && request.resource.data.createdAt is timestamp;
+      allow update, delete: if false;
+    }
 
-      // Match documents in named subcollections (meta, guests, categories).
-      // Requiring a collection/document pair prevents the wildcard from
-      // accidentally granting list access to the top-level weddings collection.
-      match /{collection}/{document=**} {
+    // Hashed space IDs must never be enumerable or directly exposed.
+    match /weddings/{spaceId} {
+      allow get, list, create, update, delete: if false;
+
+      match /{subcollection}/{document=**} {
         allow read, write: if request.auth != null;
       }
     }
