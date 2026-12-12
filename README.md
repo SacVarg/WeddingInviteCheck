@@ -97,7 +97,7 @@ The workflow grants `contents: read`, `pages: write`, and `id-token: write`, ins
 
 1. The first person opens the site and sees **Create your family space**. Set the wedding title and choose a six-digit PIN. Only one family space can be created while the setup marker exists; everyone else sees **Enter your PIN**.
 2. Enter the PIN twice to confirm. Avoid easy PINs such as repeated digits or counting sequences. Share this PIN with your family; there are no accounts or roles.
-3. On each device, choose **Join with PIN** and enter the same six digits. The app opens the space as soon as all six digits are entered.
+3. On every other device, enter the same six digits on the **Enter your PIN** screen. The app opens the space as soon as all six digits are entered.
 4. The first time on each device, enter a display name such as Bride, Sister, or Mom. The name is saved in that browser and appears as the added-by label. It can be changed in **Settings**.
 5. Add guests or households, update invitation status and headcounts, and use the overview and list filters to coordinate together. Changes sync live through Firestore listeners.
 6. Use **Export guest list to CSV** from the header menu or Settings to keep a spreadsheet copy.
@@ -120,7 +120,7 @@ To intentionally reset the space: export the guest list to CSV, then in the Fire
 
 - Anonymous Firebase Authentication provides a signed-in session for Firestore rules. It is not a user identity system.
 - Data is scoped below `weddings/{hashedSpaceId}`. Space IDs are SHA-256-derived from the PIN; the app never displays or lists them. Firestore rules deny listing the top-level `weddings` collection and deny direct reads of space root documents.
-- Do not put sensitive personal information in guest notes. Anyone with the wedding code can read and change the list.
+- Do not put sensitive personal information in guest notes. Anyone with the family PIN can read and change the list.
 - The app does not initialize Firebase Analytics.
 
 ## Development commands
