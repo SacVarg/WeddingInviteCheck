@@ -5,7 +5,7 @@ import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-d
 import { useAuth } from './hooks/useAuth';
 import { useWeddingData } from './hooks/useWeddingData';
 import { isFirebaseConfigured } from './services/firebase';
-import { createWedding, deleteGuest, saveCategory, saveGuest, weddingExists } from './services/weddingService';
+import { createWedding, deleteGuest, deriveWeddingId, saveCategory, saveGuest, weddingExists } from './services/weddingService';
 import { downloadGuestCsv } from './services/exportCsv';
 import { createAppTheme, cardSx } from './theme/createAppTheme';
 import { AppHeader } from './components/AppHeader';
@@ -17,7 +17,7 @@ import { LandingPage } from './pages/LandingPage';
 import type { Guest, GuestInput } from './types';
 import './styles.css';
 
-const CODE_KEY = 'merin-gheevar-wedding-code';
+const CODE_KEY = 'merin-gheevar-wedding-space-id';
 const NAME_KEY = 'merin-gheevar-display-name';
 const MODE_KEY = 'merin-gheevar-color-mode';
 function readStorage(key:string):string { try{return localStorage.getItem(key)??'';}catch{return '';} }
@@ -36,22 +36,16 @@ function NameDialog({open,onSave}:{open:boolean;onSave:(name:string)=>void}) {
   </Dialog>;
 }
 
-function LandingRoute({onCreate,onEnter}:{onCreate:(code:string,title:string)=>Promise<void>;onEnter:(code:string)=>void}) {
-  const navigate=useNavigate(); const [error,setError]=useState<string|null>(null);
-  const join=async(code:string)=>{
-    const found=await weddingExists(code);
-    if(!found)throw new Error('We couldn’t find a wedding space with that code. Check it and try again.');
-    onEnter(code); navigate('/space');
+function LandingRoute({onCreate,onEnter}:{onCreate:(pin:string,title:string,remember:boolean)=>Promise<string>;onEnter:(spaceId:string,remember:boolean)=>void}) {
+  const navigate=useNavigate();
+  const join=async(pin:string,_remember:boolean)=>{
+    const id=await deriveWeddingId(pin);
+    const found=await weddingExists(id);
+    if(!found)throw new Error('We could not find a wedding space with that PIN. Check the six numbers and try again.');
+    return id;
   };
-  return <LandingPage configured={isFirebaseConfigured} error={error}
-    onCreate={async(code,title)=>{
-      setError(null);
-      try{await onCreate(code,title);}
-      catch(e){setError(e instanceof Error?e.message:'Unable to create a wedding space.');throw e;}
-    }}
-    onJoin={join}
-    onEnter={(code)=>{onEnter(code);navigate('/space');}}
-  />;
+  return <LandingPage configured={isFirebaseConfigured} onCreate={onCreate} onJoin={join}
+    onEnter={(spaceId,remember)=>{onEnter(spaceId,remember);navigate('/space');}} />;
 }
 
 function WorkspaceRoute({code,name,setName,mode,toggleMode,leave}:{
@@ -119,12 +113,17 @@ function AppRoutes({mode,toggleMode}:{mode:'light'|'dark';toggleMode:()=>void}) 
   const navigate=useNavigate(); const {ready,error}=useAuth();
   const [code,setCode]=useState(()=>readStorage(CODE_KEY));
   const [name,setName]=useState(()=>readStorage(NAME_KEY));
-  const enter=(value:string)=>{writeStorage(CODE_KEY,value);setCode(value);};
+  const enter=(value:string,remember:boolean)=>{if(remember)writeStorage(CODE_KEY,value);else removeStorage(CODE_KEY);setCode(value);};
   const leave=()=>{removeStorage(CODE_KEY);setCode('');navigate('/');};
+  const create=async(pin:string,title:string,_remember:boolean)=>{
+    const id=await deriveWeddingId(pin);
+    await createWedding(id,title);
+    return id;
+  };
   if(!ready)return <LoadingScreen/>;
   if(error)return <AuthError message={error}/>;
   return <Routes>
-    <Route path="/" element={code&&isFirebaseConfigured?<Navigate to="/space" replace/>:<LandingRoute onCreate={createWedding} onEnter={enter}/>}/>
+    <Route path="/" element={code&&isFirebaseConfigured?<Navigate to="/space" replace/>:<LandingRoute onCreate={create} onEnter={enter}/>}/>
     <Route path="/space" element={code?<WorkspaceRoute code={code} name={name} setName={setName} mode={mode} toggleMode={toggleMode} leave={leave}/>:<Navigate to="/" replace/>}/>
     <Route path="*" element={<Navigate to="/" replace/>}/>
   </Routes>;

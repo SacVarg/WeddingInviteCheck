@@ -1,6 +1,6 @@
 # Merin & Gheevar — Wedding Invitation Tracker
 
-A shared, family-friendly guest list built with React, Vite, TypeScript, Material UI, Firebase Anonymous Authentication, and Cloud Firestore. Family members use one shared code; no email, password, or personal account is required.
+A shared, family-friendly guest list built with React, Vite, TypeScript, Material UI, Firebase Anonymous Authentication, and Cloud Firestore. Family members use one shared six-digit PIN; no email, password, or personal account is required.
 
 ## Project structure
 
@@ -96,13 +96,13 @@ The workflow grants `contents: read`, `pages: write`, and `id-token: write`, ins
 ## Using the wedding space
 
 1. Open the site and choose **Create a wedding space**. Set the wedding title, then create the space.
-2. Copy or share the generated code. It is the only shared access key for that wedding space; there are no accounts or roles.
-3. On each device, choose **Join with code** and enter the same code.
+2. Choose a six-digit PIN and enter it twice to confirm. Avoid easy PINs such as repeated digits or counting sequences. Share this PIN with your family; there are no accounts or roles.
+3. On each device, choose **Join with PIN** and enter the same six digits. The app opens the space as soon as all six digits are entered.
 4. The first time on each device, enter a display name such as Bride, Sister, or Mom. The name is saved in that browser and appears as the added-by label. It can be changed in **Settings**.
 5. Add guests or households, update invitation status and headcounts, and use the overview and list filters to coordinate together. Changes sync live through Firestore listeners.
 6. Use **Export guest list to CSV** from the header menu or Settings to keep a spreadsheet copy.
 
-The family code is intentionally the shared capability: **anyone with the code has full read and write access to that wedding space**. Share it only with people you trust. If the code leaks, create a new wedding space, export the old list to CSV, and use that export to rebuild the list in the new space. Leaving a space only clears its saved code on the current device; it does not delete the shared data.
+The PIN is intentionally the shared capability: **anyone with the PIN has full read and write access to that wedding space**. A six-digit PIN is a convenience lock, not strong security. Share it only with people you trust. If the PIN leaks, create a new wedding space with a different PIN, export the old list to CSV, and use that export to rebuild the list in the new space. Leaving a space only clears its saved space ID on the current device; it does not delete the shared data. When “Remember me on this device” is on (the default), only the SHA-256-derived space ID is saved in local storage, never the PIN.
 
 ## Data and security notes
 
