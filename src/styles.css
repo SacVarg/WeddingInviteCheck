@@ -1,0 +1,40 @@
+:root{font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+*{box-sizing:border-box}html,body,#root{min-height:100%;margin:0}body{min-width:320px}button,input{font:inherit}
+.loading-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center}
+.loading-flower{color:#b28b4f;font-size:30px;margin-bottom:2px;animation:float 2.8s ease-in-out infinite}
+.landing-wrap{width:min(100% - 32px,1060px);margin:0 auto;padding:34px 0 28px}
+.landing-topline{display:flex;justify-content:center;align-items:center;gap:9px;color:#9c8a80;font-size:10px;font-weight:700;letter-spacing:2px}
+.landing-topline span{color:#ba9255;font-size:15px}
+.landing-hero{text-align:center;padding:38px 12px 34px}
+.hero-ornament{font-size:32px;color:#b98b70;margin-bottom:13px;animation:float 3.4s ease-in-out infinite}
+.hero-eyebrow{color:#aa8b7b;font-size:10px;font-weight:700;letter-spacing:2.8px;margin-bottom:9px}
+.hero-title{font-family:'Playfair Display',serif!important;font-size:clamp(43px,8vw,72px)!important;font-weight:600!important;line-height:1.08!important;letter-spacing:-2.5px!important;color:#473b37}
+.hero-title i{color:#a95768;font-weight:500}.hero-subtitle{color:#8d7d76;font-size:15px;line-height:1.75;margin-top:12px}
+.hero-rule{display:flex;align-items:center;gap:12px;width:132px;margin:20px auto 0;color:#bd9c63;font-size:12px}
+.hero-rule:before,.hero-rule:after{content:'';flex:1;height:1px;background:#d9c8a9}
+.option-number{color:#a95768;font-size:11px;font-weight:700;letter-spacing:1.5px;margin-bottom:20px}
+.option-number span{color:#a4938a;font-size:9px;letter-spacing:1.3px;margin-left:7px}
+.family-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:700;letter-spacing:1.8px}
+.workspace-wrap{min-height:100vh}
+.app-header{backdrop-filter:blur(16px);border-bottom:1px solid var(--mui-palette-divider,rgba(0,0,0,.08));background:color-mix(in srgb,var(--mui-palette-background-default,#f8f5f0) 82%,transparent)!important;z-index:10}
+.header-toolbar{width:min(100% - 36px,1120px);min-height:70px!important;margin:0 auto}
+.brand-mark{width:42px;height:42px;border-radius:14px 14px 14px 5px;display:grid;place-items:center;color:#fff9f6;background:#a95768;font-family:'Playfair Display',serif;font-size:15px;font-weight:700;box-shadow:0 4px 13px rgba(169,87,104,.2)}
+.brand-mark span{color:#e5c38b;padding:0 1px}.brand-title{font-family:'Playfair Display',serif!important;font-size:19px!important;line-height:1.25!important;font-weight:600!important}
+.header-code{width:min(100% - 36px,1120px);margin:-1px auto 9px;display:flex;justify-content:flex-end;align-items:center;gap:9px}
+.header-code span{color:#a4938a;font-size:9px;letter-spacing:1.4px;font-weight:700}
+.header-code strong{color:#a95768;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.7px}
+.header-code .MuiButton-root{min-height:24px;padding:0 7px;font-size:10px}
+.workspace-content{width:min(100% - 36px,1120px);margin:0 auto;padding:29px 0 60px}
+.workspace-content .MuiTabs-indicator{height:3px;border-radius:5px 5px 0 0}
+.workspace-footer{color:#a3958d;font-size:11px;letter-spacing:.5px;text-align:center;padding:18px 0 25px}
+.workspace-footer span{color:#bd9c63;padding:0 7px}
+.stat-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:rgba(178,139,79,.10);color:#a17b43}
+.stat-icon svg{font-size:19px}.stat-icon-rose{background:rgba(169,87,104,.1);color:#a95768}
+.bar-track{height:7px;width:100%;border-radius:30px;background:rgba(169,145,131,.14);overflow:hidden}
+.bar-fill{height:100%;min-width:2px;border-radius:30px;transition:width .4s ease}
+.category-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}.empty-flower{color:#bd9c63;font-size:34px;margin-bottom:9px}
+.category-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--mui-palette-divider,#e9e1da);border-radius:999px;padding:6px 10px}
+.category-pill span{width:7px;height:7px;border-radius:50%}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(max-width:600px){.landing-wrap{width:min(100% - 24px,1060px);padding-top:23px}.landing-hero{padding:28px 8px 26px}.hero-title{letter-spacing:-1.5px!important}.header-toolbar{width:calc(100% - 24px);min-height:64px!important}.header-code{width:calc(100% - 24px);justify-content:center;gap:6px}.header-code span{font-size:8px}.header-code strong{font-size:10px}.workspace-content{width:calc(100% - 24px);padding-top:21px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

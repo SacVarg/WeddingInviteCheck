@@ -1,0 +1,10 @@
+export type GuestStatus = 'not_invited' | 'invited' | 'confirmed' | 'declined';
+export interface Guest {
+  id: string; name: string; category: string; status: GuestStatus;
+  partySize: number; invitedCount: number; expectedCount: number;
+  phone: string; notes: string; addedBy: string;
+  updatedBy?: string; createdAt?: unknown; updatedAt?: unknown;
+}
+export type GuestInput = Omit<Guest, 'id' | 'createdAt' | 'updatedAt' | 'updatedBy'>;
+export interface GuestCategory { id: string; name: string; color: string; }
+export interface WeddingSettings { title: string; createdAt?: unknown; }
