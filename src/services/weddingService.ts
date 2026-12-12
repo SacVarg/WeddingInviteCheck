@@ -8,6 +8,7 @@ export async function deriveWeddingId(pin: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
+const SETUP_MARKER_PATH = ['meta', 'setup'] as const;
 export const DEFAULT_CATEGORIES = [
   { name: "Bride's Friends", color: '#c77f83' },
   { name: "Sister's Friends", color: '#b98b70' },
@@ -23,13 +24,20 @@ function requireDb() {
 export function categoryId(name: string): string {
   return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
+export async function familySpaceExists(): Promise<boolean> {
+  const marker = await getDoc(doc(requireDb(), ...SETUP_MARKER_PATH));
+  return marker.exists() && marker.data().created === true;
+}
 export async function createWedding(spaceId: string, title: string): Promise<void> {
   const firestore = requireDb();
+  const markerRef = doc(firestore, ...SETUP_MARKER_PATH);
   const settingsRef = doc(firestore, 'weddings', spaceId, 'meta', 'settings');
   await runTransaction(firestore, async (transaction) => {
-    const existing = await transaction.get(settingsRef);
-    if (existing.exists()) throw new Error('That PIN is already in use. Please choose a different PIN.');
+    const marker = await transaction.get(markerRef);
+    if (marker.exists()) throw new Error('A family space already exists. Please enter the PIN you were given.');
     transaction.set(settingsRef, { title: title.trim() || 'Merin & Gheevar', createdAt: serverTimestamp() });
+    // Global marker intentionally contains no PIN or derived space ID.
+    transaction.set(markerRef, { created: true, createdAt: serverTimestamp() });
   });
   await Promise.all(DEFAULT_CATEGORIES.map((category) =>
     setDoc(doc(firestore, 'weddings', spaceId, 'categories', categoryId(category.name)), category),
