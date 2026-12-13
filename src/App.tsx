@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, Box, Paper, Snackbar, Tab, Tabs, Typography, CssBaseline, ThemeProvider } from '@mui/material';
-import { DashboardOutlined, GroupsOutlined, SettingsOutlined } from '@mui/icons-material';
+import { AssessmentOutlined, DashboardOutlined, GroupsOutlined, SettingsOutlined } from '@mui/icons-material';
 import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { useAuth } from './hooks/useAuth';
 import { useWeddingData } from './hooks/useWeddingData';
@@ -10,6 +10,7 @@ import { downloadGuestCsv } from './services/exportCsv';
 import { createAppTheme, cardSx } from './theme/createAppTheme';
 import { AppHeader } from './components/AppHeader';
 import { Dashboard } from './components/Dashboard';
+import { Reports } from './components/Reports';
 import { GuestList } from './components/GuestList';
 import { LoadingScreen } from './components/LoadingScreen';
 import { SettingsPanel } from './components/SettingsPanel';
@@ -70,13 +71,15 @@ function WorkspaceRoute({code,mode,toggleMode,leave}:{code:string;mode:'light'|'
         <Tabs value={tab} onChange={(_event,value:number)=>setTab(value)} variant="scrollable" allowScrollButtonsMobile>
           <Tab icon={<DashboardOutlined fontSize="small"/>} iconPosition="start" label="Overview"/>
           <Tab icon={<GroupsOutlined fontSize="small"/>} iconPosition="start" label="Guest list"/>
+          <Tab icon={<AssessmentOutlined fontSize="small"/>} iconPosition="start" label="Reports"/>
           <Tab icon={<SettingsOutlined fontSize="small"/>} iconPosition="start" label="Settings"/>
         </Tabs>
       </Box>
       {loading?<LoadingScreen label="Bringing your family’s guest list together…"/>:error?<Alert severity="error" sx={{borderRadius:3}}>{error}</Alert>:<>
         {tab===0&&<Dashboard guests={guests} categories={categories} listLabels={listLabels}/>}
         {tab===1&&<GuestList guests={guests} categories={categories} listLabels={listLabels} onSave={updateGuest} onDelete={removeGuest} onAddCategory={addCategory} onAddListLabel={addListLabel} onQuickToggle={quickToggle}/>}
-        {tab===2&&<SettingsPanel categories={categories} listLabels={listLabels} onAddCategory={addCategory} onAddListLabel={addListLabel} onExport={exportCsv} onLeave={leave}/>}
+        {tab===2&&<Reports guests={guests} categories={categories} title={title}/>}
+        {tab===3&&<SettingsPanel categories={categories} listLabels={listLabels} onAddCategory={addCategory} onAddListLabel={addListLabel} onExport={exportCsv} onLeave={leave}/>}
       </>}
     </Box>
     <Box className="workspace-footer"><span>✦</span> Made with love, for Merin & Gheevar <span>✦</span></Box>
