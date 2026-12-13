@@ -38,7 +38,6 @@ function findPossibleDuplicates(name: string, guests: Guest[], editingId?: strin
 export function GuestDialog({ open, guest, guests, categories, listLabels, onClose, onSave, onAddCategory, onAddListLabel }: Props) {
   const [name, setName] = useState(''); const [category, setCategory] = useState('');
   const [listLabel, setListLabel] = useState('');
-  const [addedBy, setAddedBy] = useState('');
   const [status, setStatus] = useState<GuestStatus>('not_invited');
   const [expectedCount, setExpectedCount] = useState(1); const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState(''); const [newCategory, setNewCategory] = useState('');
@@ -48,7 +47,7 @@ export function GuestDialog({ open, guest, guests, categories, listLabels, onClo
   useEffect(() => {
     if (!open) return;
     setName(guest?.name ?? ''); setCategory(guest?.category ?? categories[0]?.id ?? '');
-    setListLabel(guest?.listLabel ?? ''); setAddedBy(guest?.addedBy ?? '');
+    setListLabel(guest?.listLabel ?? '');
     setStatus(guest?.status ?? 'not_invited');
     setExpectedCount(guest ? (Number(guest.expectedCount) || Number(guest.partySize) || 1) : 1);
     setPhone(guest?.phone ?? ''); setNotes(guest?.notes ?? '');
@@ -79,7 +78,7 @@ export function GuestDialog({ open, guest, guests, categories, listLabels, onClo
     try {
       await onSave({
         name: name.trim(), category, status, expectedCount: expected,
-        phone, notes, listLabel, addedBy: addedBy.trim(),
+        phone, notes, listLabel,
       }, guest ?? undefined);
       onClose();
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save this guest.'); }
@@ -123,7 +122,6 @@ export function GuestDialog({ open, guest, guests, categories, listLabels, onClo
             <TextField fullWidth label="Create a custom list label" value={newListLabel} onChange={(e) => setNewListLabel(e.target.value)} placeholder="e.g. Bride's list, Dad's guests" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void addLabel(); } }} />
             <Button aria-label="Create custom list label" variant="outlined" onClick={() => void addLabel()} disabled={!newListLabel.trim() || saving} sx={{ minWidth: 48, px: 1 }}><Add /></Button>
           </Stack>
-          <TextField fullWidth label="Invited by (person / family member)" value={addedBy} onChange={(e) => setAddedBy(e.target.value)} placeholder="e.g. Uncle Thomas" helperText="Used in the Who invited whom report." />
           <TextField fullWidth type="number" label="Expected attendees" value={expectedCount} onChange={(e) => setExpectedCount(Math.max(0, Number(e.target.value)))} inputProps={{ min: 0, step: 1 }} />
           <TextField label="Phone (optional)" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Contact number" />
           <TextField label="Notes (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} multiline minRows={2} placeholder="Dietary notes, family connection, reminders…" />
