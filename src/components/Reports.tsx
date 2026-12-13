@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Button, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, FormControl, InputLabel, MenuItem, Paper, Select, Stack, TextField, Typography } from '@mui/material';
 import { FileDownloadOutlined, GroupsOutlined, PeopleAltOutlined, MailOutline } from '@mui/icons-material';
 import type { Guest, GuestCategory } from '../types';
 import { expectedAttendees } from '../utils/guestStats';
@@ -33,6 +33,7 @@ function exportReport(guests: Guest[], categories: GuestCategory[], title: strin
 function categoryName(categories: GuestCategory[], id: string) { return categories.find((category) => category.id === id)?.name ?? id; }
 export function Reports({ guests, categories, title }: Props) {
   const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'invited' | 'not_invited'>('all');
   const expected = guests.reduce((sum, guest) => sum + expectedAttendees(guest), 0);
   const invited = guests.filter((guest) => guest.status === 'invited');
   const notInvited = guests.filter((guest) => guest.status === 'not_invited');
@@ -40,7 +41,10 @@ export function Reports({ guests, categories, title }: Props) {
     const items = guests.filter((guest) => guest.category === category.id);
     return { name: category.name, entries: items.length, people: items.reduce((sum, guest) => sum + expectedAttendees(guest), 0) };
   }).filter((item) => item.entries).sort((a, b) => b.people - a.people);
-  const filtered = guests.filter((guest) => [guest.name, guest.phone, guest.notes, categoryName(categories, guest.category), statusName(guest.status)].some((value) => value?.toLowerCase().includes(query.toLowerCase())));
+  const filtered = guests.filter((guest) =>
+    (statusFilter === 'all' || guest.status === statusFilter) &&
+    [guest.name, guest.phone, guest.notes, categoryName(categories, guest.category), statusName(guest.status)].some((value) => value?.toLowerCase().includes(query.toLowerCase()))
+  );
   return <Stack spacing={2.5}>
     <Box>
       <Typography variant="overline" color="secondary.main" letterSpacing={1.5}>DETAILED ANALYTICS</Typography>
@@ -82,8 +86,18 @@ export function Reports({ guests, categories, title }: Props) {
     </Paper>
     <Paper sx={{ p: 2.3, borderRadius: 3 }}>
       <Typography variant="h6">Guest-level report</Typography>
-      <Typography variant="caption" color="text.secondary">Search by guest name, category, phone, notes or invitation status.</Typography>
-      <TextField fullWidth size="small" sx={{ mt: 1.8, mb: 1.5 }} placeholder="Search detailed report…" value={query} onChange={(event) => setQuery(event.target.value)}/>
+      <Typography variant="caption" color="text.secondary">Filter by invitation status and search guest details.</Typography>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.2} sx={{ mt: 1.8, mb: 1.5 }}>
+        <FormControl size="small" sx={{ minWidth: { sm: 190 } }}>
+          <InputLabel id="guest-report-status-label">Invitation status</InputLabel>
+          <Select labelId="guest-report-status-label" value={statusFilter} label="Invitation status" onChange={(event) => setStatusFilter(event.target.value as 'all' | 'invited' | 'not_invited')}>
+            <MenuItem value="all">All guests</MenuItem>
+            <MenuItem value="invited">Invited</MenuItem>
+            <MenuItem value="not_invited">Not invited</MenuItem>
+          </Select>
+        </FormControl>
+        <TextField fullWidth size="small" placeholder="Search detailed report…" value={query} onChange={(event) => setQuery(event.target.value)}/>
+      </Stack>
       <Box sx={{ overflowX: 'auto' }}>
         <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', minWidth: 560, '& th,& td': { textAlign: 'left', py: 1.1, px: 1, borderBottom: 1, borderColor: 'divider', fontSize: 13 }, '& th': { color: 'text.secondary', fontWeight: 600 } }}>
           <thead><tr><th>Guest / household</th><th>Category</th><th>Status</th><th>Expected</th></tr></thead>
@@ -91,7 +105,7 @@ export function Reports({ guests, categories, title }: Props) {
         </Box>
       </Box>
       {!filtered.length && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>No matching guest records.</Typography>}
-      <Typography variant="caption" color="text.secondary">{filtered.length} of {guests.length} records · expected attendees are counted separately from records.</Typography>
+      <Typography variant="caption" color="text.secondary">{filtered.length} of {guests.length} records shown · expected attendees are counted separately from records.</Typography>
     </Paper>
     <Paper sx={{ p: 2, borderRadius: 3, bgcolor: 'action.hover' }}>
       <Typography variant="subtitle2">Event-wise attendance is not recorded yet</Typography>
