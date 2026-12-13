@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { GroupsOutlined, MailOutline, PeopleAltOutlined, PendingActionsOutlined } from '@mui/icons-material';
 import { cardSx } from '../theme/createAppTheme';
 import { calculateGuestStats } from '../utils/guestStats';
-import type { Guest, GuestCategory } from '../types';
-interface Props { guests: Guest[]; categories: GuestCategory[]; }
+import type { Guest, GuestCategory, GuestListLabel } from '../types';
+interface Props { guests: Guest[]; categories: GuestCategory[]; listLabels: GuestListLabel[]; }
 function StatCard({ label, value, caption, icon, accent }: { label: string; value: number; caption: string; icon: ReactNode; accent?: boolean }) {
   return <Paper sx={{ ...cardSx, p: { xs: 2, sm: 2.4 }, borderRadius: 3, minHeight: 132 }}>
     <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.5 }}>
@@ -27,14 +27,15 @@ function BarBreakdown({ title, subtitle, rows }: { title: string; subtitle: stri
     </Box>)}</Stack> : <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>Your breakdown will appear once guests are added.</Typography>}
   </Paper>;
 }
-export function Dashboard({ guests, categories }: Props) {
+export function Dashboard({ guests, categories, listLabels }: Props) {
   const stats = calculateGuestStats(guests);
   const categoryRows = categories.map((c) => ({
     label: c.name, value: guests.filter((g) => g.category === c.id).reduce((n,g) => n + g.partySize,0), color: c.color,
   })).filter((r) => r.value > 0).sort((a,b) => b.value - a.value);
-  const peopleRows = [...new Set(guests.map((g) => g.addedBy).filter(Boolean))]
-    .map((person) => ({ label: person, value: guests.filter((g) => g.addedBy === person).reduce((n,g) => n + g.partySize,0) }))
-    .sort((a,b) => b.value - a.value);
+  const listLabelRows = listLabels.map((label) => ({
+    label: label.name,
+    value: guests.filter((guest) => guest.listLabel === label.id).reduce((total, guest) => total + guest.partySize, 0),
+  })).filter((row) => row.value > 0).sort((a,b) => b.value - a.value);
   return <Stack spacing={2.5}>
     <Box><Typography variant="overline" color="secondary.main" letterSpacing={1.5}>A LITTLE OVERVIEW</Typography><Typography variant="h4">The big picture</Typography><Typography variant="body2" color="text.secondary">Every person, every invitation, all in one place.</Typography></Box>
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' }, gap: 1.4 }}>
@@ -53,7 +54,7 @@ export function Dashboard({ guests, categories }: Props) {
     </Paper>
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.15fr .85fr' }, gap: 1.5 }}>
       <BarBreakdown title="By category" subtitle="People on your list in each group" rows={categoryRows} />
-      <BarBreakdown title="Added by" subtitle="People each family member has added" rows={peopleRows} />
+      <BarBreakdown title="By list label" subtitle="People grouped by optional custom labels" rows={listLabelRows} />
     </Box>
     {guests.length === 0 && <Paper sx={{ ...cardSx, p: 2.4, borderRadius: 3, textAlign: 'center' }}><Typography variant="h6">A lovely celebration begins with a list.</Typography><Typography variant="body2" color="text.secondary">Head to Guest list to add your first guest or household.</Typography></Paper>}
   </Stack>;
