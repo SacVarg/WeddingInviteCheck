@@ -23,8 +23,8 @@ function exportReport(guests: Guest[], categories: GuestCategory[], title: strin
   ];
   const csv = '\uFEFF' + rows.map((row) => row.map((value) => {
     const text = String(value ?? '');
-    return /[",\\n\\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
-  }).join(',')).join('\\r\\n');
+    return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }).join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   const link = document.createElement('a'); link.href = url;
   link.download = (title || 'wedding').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-detailed-report.csv';
