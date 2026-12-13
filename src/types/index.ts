@@ -1,7 +1,9 @@
 export type GuestStatus = 'not_invited' | 'invited' | 'confirmed' | 'declined';
 export interface Guest {
   id: string; name: string; category: string; status: GuestStatus;
-  partySize: number; invitedCount: number; expectedCount: number;
+  expectedCount: number;
+  /** Legacy fields retained for reading older Firestore records. */
+  partySize?: number; invitedCount?: number;
   phone: string; notes: string; addedBy?: string;
   listLabel?: string; updatedBy?: string; createdAt?: unknown; updatedAt?: unknown;
 }
