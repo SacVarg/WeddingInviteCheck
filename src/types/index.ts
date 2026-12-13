@@ -4,7 +4,7 @@ export interface Guest {
   expectedCount: number;
   /** Legacy fields retained for reading older Firestore records. */
   partySize?: number; invitedCount?: number;
-  phone: string; notes: string; addedBy?: string;
+  phone: string; notes: string; addedBy?: string; // Name of the family member who referred / invited this guest
   listLabel?: string; updatedBy?: string; createdAt?: unknown; updatedAt?: unknown;
 }
 export type GuestInput = Omit<Guest, 'id' | 'createdAt' | 'updatedAt' | 'updatedBy'>;
