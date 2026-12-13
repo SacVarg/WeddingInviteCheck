@@ -39,8 +39,7 @@ export function GuestDialog({ open, guest, guests, categories, listLabels, onClo
   const [name, setName] = useState(''); const [category, setCategory] = useState('');
   const [listLabel, setListLabel] = useState('');
   const [status, setStatus] = useState<GuestStatus>('not_invited');
-  const [partySize, setPartySize] = useState(1); const [invitedCount, setInvitedCount] = useState(0);
-  const [expectedCount, setExpectedCount] = useState(0); const [phone, setPhone] = useState('');
+  const [expectedCount, setExpectedCount] = useState(1); const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState(''); const [newCategory, setNewCategory] = useState('');
   const [newListLabel, setNewListLabel] = useState('');
   const [saving, setSaving] = useState(false); const [error, setError] = useState('');
@@ -49,8 +48,8 @@ export function GuestDialog({ open, guest, guests, categories, listLabels, onClo
     if (!open) return;
     setName(guest?.name ?? ''); setCategory(guest?.category ?? categories[0]?.id ?? '');
     setListLabel(guest?.listLabel ?? '');
-    setStatus(guest?.status ?? 'not_invited'); setPartySize(guest?.partySize ?? 1);
-    setInvitedCount(guest?.invitedCount ?? 0); setExpectedCount(guest?.expectedCount ?? 0);
+    setStatus(guest?.status ?? 'not_invited');
+    setExpectedCount(guest ? (Number(guest.expectedCount) || Number(guest.partySize) || 1) : 1);
     setPhone(guest?.phone ?? ''); setNotes(guest?.notes ?? '');
     setNewCategory(''); setNewListLabel(''); setError(''); setDuplicateMatches([]);
   }, [open, guest?.id]);
@@ -75,12 +74,10 @@ export function GuestDialog({ open, guest, guests, categories, listLabels, onClo
   };
   const persistGuest = async () => {
     setSaving(true); setError('');
-    const size = Math.max(1, Math.floor(Number(partySize) || 1));
+    const expected = Math.max(0, Math.floor(Number(expectedCount) || 0));
     try {
       await onSave({
-        name: name.trim(), category, status, partySize: size,
-        invitedCount: Math.min(size, Math.max(0, Math.floor(Number(invitedCount) || 0))),
-        expectedCount: Math.min(size, Math.max(0, Math.floor(Number(expectedCount) || 0))),
+        name: name.trim(), category, status, expectedCount: expected,
         phone, notes, listLabel,
       }, guest ?? undefined);
       onClose();
@@ -125,11 +122,7 @@ export function GuestDialog({ open, guest, guests, categories, listLabels, onClo
             <TextField fullWidth label="Create a custom list label" value={newListLabel} onChange={(e) => setNewListLabel(e.target.value)} placeholder="e.g. Bride's list, Dad's guests" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void addLabel(); } }} />
             <Button aria-label="Create custom list label" variant="outlined" onClick={() => void addLabel()} disabled={!newListLabel.trim() || saving} sx={{ minWidth: 48, px: 1 }}><Add /></Button>
           </Stack>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-            <TextField type="number" label="Party size" value={partySize} onChange={(e) => setPartySize(Math.max(1, Number(e.target.value)))} inputProps={{ min: 1, step: 1 }} />
-            <TextField type="number" label="People invited" value={invitedCount} onChange={(e) => setInvitedCount(Math.max(0, Number(e.target.value)))} inputProps={{ min: 0, step: 1 }} />
-            <TextField type="number" label="Expected attendees" value={expectedCount} onChange={(e) => setExpectedCount(Math.max(0, Number(e.target.value)))} inputProps={{ min: 0, step: 1 }} />
-          </Stack>
+          <TextField fullWidth type="number" label="Expected attendees" value={expectedCount} onChange={(e) => setExpectedCount(Math.max(0, Number(e.target.value)))} inputProps={{ min: 0, step: 1 }} />
           <TextField label="Phone (optional)" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Contact number" />
           <TextField label="Notes (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} multiline minRows={2} placeholder="Dietary notes, family connection, reminders…" />
           {duplicateMatches.length > 0 && <Alert severity="warning">

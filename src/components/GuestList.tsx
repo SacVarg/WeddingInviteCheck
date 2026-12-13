@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Box, Button, Chip, FormControl, IconButton, InputAdornment, InputLabel, MenuItem, Paper, Select, Stack, TextField, Tooltip, Typography } from '@mui/material';
-import { Add, Check, DeleteOutline, EditOutlined, GroupsOutlined, Search, UndoOutlined } from '@mui/icons-material';
+import { Add, Check, DeleteOutline, EditOutlined, Search, UndoOutlined } from '@mui/icons-material';
 import { cardSx } from '../theme/createAppTheme';
 import type { Guest, GuestCategory, GuestListLabel } from '../types';
 import { GuestDialog } from './GuestDialog';
+import { expectedAttendees } from '../utils/guestStats';
 interface Props {
   guests: Guest[]; categories: GuestCategory[]; listLabels: GuestListLabel[];
   onSave: (guest: Omit<Guest, 'id' | 'createdAt' | 'updatedAt' | 'updatedBy'>, existing?: Guest) => Promise<void>;
@@ -35,7 +36,7 @@ export function GuestList({ guests, categories, listLabels, onSave, onDelete, on
         && (statusFilter === 'all' || g.status === statusFilter)
         && (labelFilter === 'all' || (g.listLabel ?? '') === labelFilter);
     });
-    return result.sort((a, b) => sort === 'largest' ? b.partySize - a.partySize || a.name.localeCompare(b.name)
+    return result.sort((a, b) => sort === 'largest' ? expectedAttendees(b) - expectedAttendees(a) || a.name.localeCompare(b.name)
       : sort === 'recent' ? timestampValue(b.updatedAt) - timestampValue(a.updatedAt) : a.name.localeCompare(b.name));
   }, [guests, search, categoryFilter, statusFilter, labelFilter, sort]);
   const groups = useMemo(() => {
@@ -58,7 +59,7 @@ export function GuestList({ guests, categories, listLabels, onSave, onDelete, on
             <FormControl size="small"><InputLabel>Category</InputLabel><Select value={categoryFilter} label="Category" onChange={(e) => setCategoryFilter(e.target.value)}><MenuItem value="all">All categories</MenuItem>{categories.map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}</Select></FormControl>
             <FormControl size="small"><InputLabel>Status</InputLabel><Select value={statusFilter} label="Status" onChange={(e) => setStatusFilter(e.target.value)}><MenuItem value="all">All statuses</MenuItem><MenuItem value="not_invited">Not invited</MenuItem><MenuItem value="invited">Invited</MenuItem><MenuItem value="confirmed">Confirmed</MenuItem><MenuItem value="declined">Declined</MenuItem></Select></FormControl>
             <FormControl size="small"><InputLabel>List label</InputLabel><Select value={labelFilter} label="List label" onChange={(e) => setLabelFilter(e.target.value)}><MenuItem value="all">All labels</MenuItem><MenuItem value="">No label</MenuItem>{listLabels.map((label) => <MenuItem key={label.id} value={label.id}>{label.name}</MenuItem>)}</Select></FormControl>
-            <FormControl size="small"><InputLabel>Sort by</InputLabel><Select value={sort} label="Sort by" onChange={(e) => setSort(e.target.value)}><MenuItem value="name">Name · A to Z</MenuItem><MenuItem value="largest">Largest party</MenuItem><MenuItem value="recent">Recently changed</MenuItem></Select></FormControl>
+            <FormControl size="small"><InputLabel>Sort by</InputLabel><Select value={sort} label="Sort by" onChange={(e) => setSort(e.target.value)}><MenuItem value="name">Name · A to Z</MenuItem><MenuItem value="largest">Most expected attendees</MenuItem><MenuItem value="recent">Recently changed</MenuItem></Select></FormControl>
           </Box>
         </Stack>
       </Paper>
@@ -70,9 +71,7 @@ export function GuestList({ guests, categories, listLabels, onSave, onDelete, on
           {!guests.length && <Button variant="contained" startIcon={<Add />} onClick={openAdd}>Add your first guest</Button>}
         </Paper>
       ) : groups.map(([groupId, items]) => {
-        const party = items.reduce((sum,g) => sum + g.partySize,0);
-        const invited = items.reduce((sum,g) => sum + g.invitedCount,0);
-        const expected = items.reduce((sum,g) => sum + g.expectedCount,0);
+        const expected = items.reduce((sum,g) => sum + expectedAttendees(g),0);
         return (
           <Box key={groupId}>
             <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.1, px: .5 }}>
@@ -80,7 +79,7 @@ export function GuestList({ guests, categories, listLabels, onSave, onDelete, on
                 <Box className="category-dot" sx={{ bgcolor: categories.find((c) => c.id === groupId)?.color ?? 'secondary.main' }} />
                 <Typography variant="h6">{categoryNames.get(groupId) ?? groupId}</Typography><Chip size="small" variant="outlined" label={items.length} />
               </Stack>
-              <Typography variant="caption" color="text.secondary">{party} people · {invited} invited · {expected} expected</Typography>
+              <Typography variant="caption" color="text.secondary">{expected} expected attendees</Typography>
             </Stack>
             <Stack spacing={1}>
               {items.map((guest) => (
@@ -89,9 +88,7 @@ export function GuestList({ guests, categories, listLabels, onSave, onDelete, on
                     <Box sx={{ minWidth: 0, flex: 1 }}>
                       <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap><Typography fontWeight={700}>{guest.name}</Typography><Chip size="small" label={statusLabel[guest.status]} color={statusColor(guest.status)} variant={guest.status === 'not_invited' ? 'outlined' : 'filled'} />{guest.listLabel && <Chip size="small" variant="outlined" color="secondary" label={labelNames.get(guest.listLabel) ?? guest.listLabel} />}</Stack>
                       <Stack direction="row" spacing={1.6} flexWrap="wrap" useFlexGap sx={{ mt: .6 }}>
-                        <Typography variant="caption" color="text.secondary"><GroupsOutlined sx={{ fontSize: 13, verticalAlign: 'middle', mr: .3 }} />{guest.partySize} in party</Typography>
-                        <Typography variant="caption" color="text.secondary">{guest.invitedCount} invited</Typography>
-                        <Typography variant="caption" color="text.secondary">{guest.expectedCount} expected</Typography>
+                        <Typography variant="caption" color="text.secondary">{expectedAttendees(guest)} expected attendees</Typography>
                         {guest.phone && <Typography variant="caption" color="text.secondary">{guest.phone}</Typography>}
                       </Stack>
                       {guest.notes && <Typography variant="body2" color="text.secondary" sx={{ mt: .8 }}>{guest.notes}</Typography>}
