@@ -1,4 +1,4 @@
-import { Box, Paper, Stack, Typography } from '@mui/material';
+import { Box, Chip, Paper, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { GroupsOutlined, PeopleAltOutlined, CheckCircleOutline, MailOutline } from '@mui/icons-material';
 import { cardSx } from '../theme/createAppTheme';
@@ -32,6 +32,12 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
   const categoryRows = categories.map((c) => ({
     label: c.name, value: guests.filter((g) => g.category === c.id).reduce((n,g) => n + expectedAttendees(g),0), color: c.color,
   })).filter((r) => r.value > 0).sort((a,b) => b.value - a.value);
+  const sentGuests = guests.filter((guest) => guest.status !== 'not_invited');
+  const pendingGuests = guests.filter((guest) => guest.status === 'not_invited');
+  const awaitingResponse = guests.filter((guest) => guest.status === 'invited');
+  const confirmedGuests = guests.filter((guest) => guest.status === 'confirmed');
+  const declinedGuests = guests.filter((guest) => guest.status === 'declined');
+  const sentAttendees = sentGuests.reduce((total, guest) => total + expectedAttendees(guest), 0);
   const listLabelRows = listLabels.map((label) => ({
     label: label.name,
     value: guests.filter((guest) => guest.listLabel === label.id).reduce((total, guest) => total + expectedAttendees(guest), 0),
@@ -42,8 +48,30 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
       <StatCard label="Guest entries" value={stats.entries} caption="Guests & households" icon={<GroupsOutlined />} />
       <StatCard label="Expected attendees" value={stats.expected} caption="Estimated headcount" icon={<PeopleAltOutlined />} />
       <StatCard label="Confirmed entries" value={stats.confirmed} caption="Guests marked confirmed" icon={<CheckCircleOutline />} />
-      <StatCard label="Invited entries" value={stats.awaiting} caption="Awaiting their response" icon={<MailOutline />} />
+      <StatCard label="Invited entries" value={stats.invited} caption="Marked as invited" icon={<MailOutline />} />
     </Box>
+    <Box><Typography variant="h5" sx={{ mb: .4 }}>Invitation report</Typography><Typography variant="body2" color="text.secondary">A clear view of invitations sent, responses and guests still to invite.</Typography></Box>
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' }, gap: 1.4 }}>
+      <StatCard label="Invitations sent" value={sentGuests.length} caption={sentAttendees.toLocaleString() + " expected attendees"} icon={<MailOutline />} />
+      <StatCard label="Not yet invited" value={pendingGuests.length} caption="Guest entries still to invite" icon={<GroupsOutlined />} />
+      <StatCard label="Confirmed" value={confirmedGuests.length} caption={confirmedGuests.reduce((n,g)=>n+expectedAttendees(g),0).toLocaleString() + " expected attendees"} icon={<CheckCircleOutline />} />
+      <StatCard label="Awaiting response" value={awaitingResponse.length} caption={declinedGuests.length + " declined"} icon={<PeopleAltOutlined />} />
+    </Box>
+    <Paper sx={{ ...cardSx, p: { xs: 2, sm: 2.5 }, borderRadius: 3 }}>
+      <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }} spacing={1}>
+        <Box><Typography variant="h6">Invited guest list</Typography><Typography variant="caption" color="text.secondary">Everyone sent an invitation, including those who have replied.</Typography></Box>
+        <Chip color="primary" variant="outlined" label={sentGuests.length + " invited entries"} />
+      </Stack>
+      {sentGuests.length ? <Stack spacing={0} sx={{ mt: 1.8 }}>
+        {sentGuests.slice().sort((a,b)=>a.name.localeCompare(b.name)).map((guest)=> <Box key={guest.id} sx={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:1.5, py:1.25, borderTop:1, borderColor:"divider" }}>
+          <Box sx={{ minWidth:0, flex:1 }}>
+            <Typography variant="body2" fontWeight={700} noWrap>{guest.name}</Typography>
+            <Typography variant="caption" color="text.secondary">{expectedAttendees(guest)} expected attendees{guest.listLabel ? " · " + (listLabels.find((label)=>label.id===guest.listLabel)?.name ?? guest.listLabel) : ""}</Typography>
+          </Box>
+          <Chip size="small" label={guest.status==="confirmed"?"Confirmed":guest.status==="declined"?"Declined":"Awaiting response"} color={guest.status==="confirmed"?"success":guest.status==="declined"?"error":"primary"} variant="outlined" />
+        </Box>)}
+      </Stack> : <Typography variant="body2" color="text.secondary" sx={{ mt:2 }}>No invitations have been sent yet. Mark a guest as invited in the Guest list and they will appear here.</Typography>}
+    </Paper>
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.15fr .85fr' }, gap: 1.5 }}>
       <BarBreakdown title="By category" subtitle="Expected attendees in each group" rows={categoryRows} />
       <BarBreakdown title="By list label" subtitle="Expected attendees by optional custom label" rows={listLabelRows} />
