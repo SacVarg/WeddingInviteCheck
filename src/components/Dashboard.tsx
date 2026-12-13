@@ -80,12 +80,12 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
     return {
       label: category.name,
       // This is a count of guest/household entries, not expected attendees.
-      // It follows the selected status filter and keeps zero-count categories visible.
+      // It follows the selected status filter; zero-count categories are hidden.
       value: matchingGuestCount,
       color: category.color,
       guests: categoryGuests,
     };
-  }).sort((a,b) => b.value - a.value || a.label.localeCompare(b.label));
+  }).filter((row) => row.value > 0).sort((a,b) => b.value - a.value || a.label.localeCompare(b.label));
   const invitedGuests = guests.filter((guest) => guest.status === 'invited');
   const pendingGuests = guests.filter((guest) => guest.status === 'not_invited');
   const sentAttendees = invitedGuests.reduce((total, guest) => total + expectedAttendees(guest), 0);
