@@ -83,10 +83,9 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
       guests: categoryGuests,
     };
   }).filter((row) => row.guests.length > 0).sort((a,b) => b.value - a.value);
-  const sentGuests = guests.filter((guest) => guest.status !== 'not_invited');
-  const pendingGuests = guests.filter((guest) => guest.status === 'not_invited');
   const invitedGuests = guests.filter((guest) => guest.status === 'invited');
-  const sentAttendees = sentGuests.reduce((total, guest) => total + expectedAttendees(guest), 0);
+  const pendingGuests = guests.filter((guest) => guest.status === 'not_invited');
+  const sentAttendees = invitedGuests.reduce((total, guest) => total + expectedAttendees(guest), 0);
   const listLabelRows = listLabels.map((label) => {
     const labelGuests = guests.filter((guest) => guest.listLabel === label.id);
     return { label: label.name, value: labelGuests.reduce((total, guest) => total + expectedAttendees(guest), 0), guests: labelGuests };
@@ -100,19 +99,17 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
       <StatCard label="Not invited" value={stats.notInvited} caption="Still to invite" icon={<GroupsOutlined />} />
     </Box>
     <Box><Typography variant="h5" sx={{ mb: .4 }}>Invitation report</Typography><Typography variant="body2" color="text.secondary">A simple view of who has been invited and who is still to invite.</Typography></Box>
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' }, gap: 1.4 }}>
-      <StatCard label="Invitations sent" value={sentGuests.length} caption={sentAttendees.toLocaleString() + " expected attendees"} icon={<MailOutline />} />
-      <StatCard label="Not yet invited" value={pendingGuests.length} caption="Guest entries still to invite" icon={<GroupsOutlined />} />
-      <StatCard label="Invited" value={invitedGuests.length} caption={invitedGuests.reduce((n,g)=>n+expectedAttendees(g),0).toLocaleString() + " expected attendees"} icon={<MailOutline />} />
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(2,minmax(0,1fr))' }, gap: 1.4 }}>
+      <StatCard label="Invited" value={invitedGuests.length} caption={sentAttendees.toLocaleString() + " expected attendees"} icon={<MailOutline />} />
       <StatCard label="Not invited" value={pendingGuests.length} caption="Guest entries still to invite" icon={<GroupsOutlined />} />
     </Box>
     <Paper sx={{ ...cardSx, p: { xs: 2, sm: 2.5 }, borderRadius: 3 }}>
       <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }} spacing={1}>
         <Box><Typography variant="h6">Invited guest list</Typography><Typography variant="caption" color="text.secondary">Everyone marked as invited.</Typography></Box>
-        <Chip color="primary" variant="outlined" label={sentGuests.length + " invited entries"} />
+        <Chip color="primary" variant="outlined" label={invitedGuests.length + " invited entries"} />
       </Stack>
-      {sentGuests.length ? <Stack spacing={0} sx={{ mt: 1.8 }}>
-        {sentGuests.slice().sort((a,b)=>a.name.localeCompare(b.name)).map((guest)=> <Box key={guest.id} sx={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:1.5, py:1.25, borderTop:1, borderColor:"divider" }}>
+      {invitedGuests.length ? <Stack spacing={0} sx={{ mt: 1.8 }}>
+        {invitedGuests.slice().sort((a,b)=>a.name.localeCompare(b.name)).map((guest)=> <Box key={guest.id} sx={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:1.5, py:1.25, borderTop:1, borderColor:"divider" }}>
           <Box sx={{ minWidth:0, flex:1 }}>
             <Typography variant="body2" fontWeight={700} noWrap>{guest.name}</Typography>
             <Typography variant="caption" color="text.secondary">{expectedAttendees(guest)} expected attendees{guest.listLabel ? " · " + (listLabels.find((label)=>label.id===guest.listLabel)?.name ?? guest.listLabel) : ""}</Typography>
