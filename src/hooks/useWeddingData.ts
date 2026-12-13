@@ -16,7 +16,12 @@ export function useWeddingData(code: string): WeddingData {
     setLoading(true); setError(null);
     const firestore = db; const base = ['weddings', code] as const;
     const unsubGuests = onSnapshot(collection(firestore, ...base, 'guests'), (snapshot) => {
-      const next = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as Guest);
+      const next = snapshot.docs.map((item) => {
+        const data = item.data();
+        // Older records may have confirmed/declined values. Both now map to the single Invited state.
+        const status = data.status === 'not_invited' ? 'not_invited' : 'invited';
+        return { id: item.id, ...data, status } as Guest;
+      });
       next.sort((a, b) => a.name.localeCompare(b.name)); setGuests(next); setLoading(false);
     }, (e) => { setError(e.message); setLoading(false); });
     const unsubCategories = onSnapshot(collection(firestore, ...base, 'categories'), (snapshot) => {
