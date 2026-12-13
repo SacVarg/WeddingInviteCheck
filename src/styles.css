@@ -19,7 +19,7 @@
 .app-header{backdrop-filter:blur(16px);border-bottom:1px solid var(--mui-palette-divider,rgba(0,0,0,.08));background:color-mix(in srgb,var(--mui-palette-background-default,#f8f5f0) 82%,transparent)!important;z-index:10}
 .header-toolbar{width:min(100% - 36px,1120px);min-height:70px!important;margin:0 auto}
 .brand-mark{width:42px;height:42px;border-radius:14px 14px 14px 5px;display:grid;place-items:center;color:#fff9f6;background:#a95768;font-family:'Playfair Display',serif;font-size:15px;font-weight:700;box-shadow:0 4px 13px rgba(169,87,104,.2)}
-.brand-mark span{color:#e5c38b;padding:0 1px}.brand-title{font-family:'Playfair Display',serif!important;font-size:19px!important;line-height:1.25!important;font-weight:600!important}
+.brand-mark .brand-initials{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1}.brand-mark .brand-initials>span{color:#e5c38b;padding:0 1px}.brand-title{font-family:'Playfair Display',serif!important;font-size:19px!important;line-height:1.25!important;font-weight:600!important}
 .header-code{width:min(100% - 36px,1120px);margin:-1px auto 9px;display:flex;justify-content:flex-end;align-items:center;gap:9px}
 .header-code span{color:#a4938a;font-size:9px;letter-spacing:1.4px;font-weight:700}
 .header-code strong{color:#a95768;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.7px}
