@@ -16,10 +16,9 @@ function timestampValue(value: unknown): number {
   if (value && typeof value === 'object' && 'seconds' in value) return Number((value as { seconds: number }).seconds) * 1000;
   return 0;
 }
-const statusLabel: Record<Guest['status'], string> = { not_invited: 'Not invited', invited: 'Invited', confirmed: 'Confirmed', declined: 'Declined' };
-function statusColor(status: Guest['status']): 'default' | 'primary' | 'success' | 'error' {
-  if (status === 'invited') return 'primary'; if (status === 'confirmed') return 'success';
-  if (status === 'declined') return 'error'; return 'default';
+const statusLabel: Record<Guest['status'], string> = { not_invited: 'Not invited', invited: 'Invited' };
+function statusColor(status: Guest['status']): 'default' | 'primary' {
+  return status === 'invited' ? 'primary' : 'default';
 }
 export function GuestList({ guests, categories, listLabels, onSave, onDelete, onAddCategory, onAddListLabel, onQuickToggle }: Props) {
   const [search, setSearch] = useState(''); const [categoryFilter, setCategoryFilter] = useState('all');
@@ -57,7 +56,7 @@ export function GuestList({ guests, categories, listLabels, onSave, onDelete, on
           <TextField placeholder="Search names, notes or phone numbers" value={search} onChange={(e) => setSearch(e.target.value)} InputProps={{ startAdornment: <InputAdornment position="start"><Search fontSize="small" /></InputAdornment> }} />
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 1 }}>
             <FormControl size="small"><InputLabel>Category</InputLabel><Select value={categoryFilter} label="Category" onChange={(e) => setCategoryFilter(e.target.value)}><MenuItem value="all">All categories</MenuItem>{categories.map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}</Select></FormControl>
-            <FormControl size="small"><InputLabel>Status</InputLabel><Select value={statusFilter} label="Status" onChange={(e) => setStatusFilter(e.target.value)}><MenuItem value="all">All statuses</MenuItem><MenuItem value="not_invited">Not invited</MenuItem><MenuItem value="invited">Invited</MenuItem><MenuItem value="confirmed">Confirmed</MenuItem><MenuItem value="declined">Declined</MenuItem></Select></FormControl>
+            <FormControl size="small"><InputLabel>Status</InputLabel><Select value={statusFilter} label="Status" onChange={(e) => setStatusFilter(e.target.value)}><MenuItem value="all">All guests</MenuItem><MenuItem value="not_invited">Not invited</MenuItem><MenuItem value="invited">Invited</MenuItem></Select></FormControl>
             <FormControl size="small"><InputLabel>List label</InputLabel><Select value={labelFilter} label="List label" onChange={(e) => setLabelFilter(e.target.value)}><MenuItem value="all">All labels</MenuItem><MenuItem value="">No label</MenuItem>{listLabels.map((label) => <MenuItem key={label.id} value={label.id}>{label.name}</MenuItem>)}</Select></FormControl>
             <FormControl size="small"><InputLabel>Sort by</InputLabel><Select value={sort} label="Sort by" onChange={(e) => setSort(e.target.value)}><MenuItem value="name">Name · A to Z</MenuItem><MenuItem value="largest">Most expected attendees</MenuItem><MenuItem value="recent">Recently changed</MenuItem></Select></FormControl>
           </Box>
