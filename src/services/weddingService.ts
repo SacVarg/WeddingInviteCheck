@@ -36,7 +36,6 @@ export async function createWedding(spaceId: string, title: string): Promise<voi
     const marker = await transaction.get(markerRef);
     if (marker.exists()) throw new Error('A family space already exists. Please enter the PIN you were given.');
     transaction.set(settingsRef, { title: title.trim() || 'Merin & Gheevar', createdAt: serverTimestamp() });
-    // Global marker intentionally contains no PIN or derived space ID.
     transaction.set(markerRef, { created: true, createdAt: serverTimestamp() });
   });
   await Promise.all(DEFAULT_CATEGORIES.map((category) =>
@@ -47,13 +46,13 @@ export async function weddingExists(spaceId: string): Promise<boolean> {
   const settings = await getDoc(doc(requireDb(), 'weddings', spaceId, 'meta', 'settings'));
   return settings.exists();
 }
-export async function saveGuest(code: string, guest: GuestInput, existing?: Guest, editor?: string): Promise<void> {
+export async function saveGuest(code: string, guest: GuestInput, existing?: Guest): Promise<void> {
   const firestore = requireDb();
   const guestsRef = collection(firestore, 'weddings', code, 'guests');
   const payload = {
     ...guest, name: guest.name.trim(), category: guest.category.trim(),
-    phone: guest.phone.trim(), notes: guest.notes.trim(),
-    updatedAt: serverTimestamp(), ...(editor ? { updatedBy: editor } : {}),
+    phone: guest.phone.trim(), notes: guest.notes.trim(), listLabel: guest.listLabel?.trim() ?? '',
+    updatedAt: serverTimestamp(),
   };
   if (existing) await updateDoc(doc(guestsRef, existing.id), payload);
   else await addDoc(guestsRef, { ...payload, createdAt: serverTimestamp() });
@@ -69,4 +68,11 @@ export async function saveCategory(code: string, name: string): Promise<void> {
   const palette = ['#c77f83', '#b98b70', '#9d8eae', '#8e9f91', '#c1a15b', '#8a9daf', '#b77e9e'];
   const category: Omit<GuestCategory, 'id'> = { name: cleanName, color: palette[id.length % palette.length] };
   await setDoc(doc(requireDb(), 'weddings', code, 'categories', id), category);
+}
+export async function saveListLabel(code: string, name: string): Promise<void> {
+  const cleanName = name.trim();
+  if (!cleanName) return;
+  const id = categoryId(cleanName);
+  if (!id) throw new Error('Please enter a valid label name.');
+  await setDoc(doc(requireDb(), 'weddings', code, 'listLabels', id), { name: cleanName });
 }
