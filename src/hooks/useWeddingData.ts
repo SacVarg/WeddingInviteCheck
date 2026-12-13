@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { collection, doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { DEFAULT_CATEGORIES, categoryId } from '../services/weddingService';
-import type { Guest, GuestCategory, WeddingSettings } from '../types';
-interface WeddingData { guests: Guest[]; categories: GuestCategory[]; title: string; loading: boolean; error: string | null; }
+import type { Guest, GuestCategory, GuestListLabel, WeddingSettings } from '../types';
+interface WeddingData { guests: Guest[]; categories: GuestCategory[]; listLabels: GuestListLabel[]; title: string; loading: boolean; error: string | null; }
 export function useWeddingData(code: string): WeddingData {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [categories, setCategories] = useState<GuestCategory[]>([]);
+  const [listLabels, setListLabels] = useState<GuestListLabel[]>([]);
   const [title, setTitle] = useState('Merin & Gheevar');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,11 +29,15 @@ export function useWeddingData(code: string): WeddingData {
       const next = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as GuestCategory);
       next.sort((a, b) => a.name.localeCompare(b.name)); setCategories(next);
     }, (e) => setError(e.message));
+    const unsubLabels = onSnapshot(collection(firestore, ...base, 'listLabels'), (snapshot) => {
+      const next = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }) as GuestListLabel);
+      next.sort((a, b) => a.name.localeCompare(b.name)); setListLabels(next);
+    }, (e) => setError(e.message));
     const unsubSettings = onSnapshot(doc(firestore, ...base, 'meta', 'settings'), (snapshot) => {
       const settings = snapshot.data() as WeddingSettings | undefined;
       if (settings?.title) setTitle(settings.title);
     }, (e) => setError(e.message));
-    return () => { unsubGuests(); unsubCategories(); unsubSettings(); };
+    return () => { unsubGuests(); unsubCategories(); unsubLabels(); unsubSettings(); };
   }, [code]);
-  return { guests, categories, title, loading, error };
+  return { guests, categories, listLabels, title, loading, error };
 }
