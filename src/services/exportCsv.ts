@@ -11,7 +11,7 @@ export function downloadGuestCsv(guests: Guest[], categories: GuestCategory[], t
     ['Name', 'Category', 'List label', 'Status', 'Expected attendees', 'Phone', 'Notes'],
     ...guests.map((guest) => [guest.name, categoryNames.get(guest.category) ?? guest.category,
       guest.listLabel ? labelNames.get(guest.listLabel) ?? guest.listLabel : '',
-      guest.status.replace('_', ' '), expectedAttendees(guest), guest.phone, guest.notes]),
+      guest.status === 'invited' ? 'Invited' : 'Not invited', expectedAttendees(guest), guest.phone, guest.notes]),
   ];
   const csv = `\\uFEFF${rows.map((row) => row.map(escapeCsv).join(',')).join('\\r\\n')}`;
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
