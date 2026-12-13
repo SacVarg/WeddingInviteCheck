@@ -76,13 +76,16 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
   const stats = calculateGuestStats(guests);
   const categoryRows = categories.map((category) => {
     const categoryGuests = guests.filter((guest) => guest.category === category.id);
+    const matchingGuestCount = categoryGuests.filter((guest) => categoryStatusFilter === 'all' || guest.status === categoryStatusFilter).length;
     return {
       label: category.name,
-      value: categoryGuests.reduce((total, guest) => total + expectedAttendees(guest), 0),
+      // This is a count of guest/household entries, not expected attendees.
+      // It follows the selected status filter and keeps zero-count categories visible.
+      value: matchingGuestCount,
       color: category.color,
       guests: categoryGuests,
     };
-  }).filter((row) => row.guests.length > 0).sort((a,b) => b.value - a.value);
+  }).sort((a,b) => b.value - a.value || a.label.localeCompare(b.label));
   const invitedGuests = guests.filter((guest) => guest.status === 'invited');
   const pendingGuests = guests.filter((guest) => guest.status === 'not_invited');
   const sentAttendees = invitedGuests.reduce((total, guest) => total + expectedAttendees(guest), 0);
@@ -119,7 +122,7 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
       </Stack> : <Typography variant="body2" color="text.secondary" sx={{ mt:2 }}>No invitations have been sent yet. Mark a guest as invited in the Guest list and they will appear here.</Typography>}
     </Paper>
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.15fr .85fr' }, gap: 1.5 }}>
-      <BarBreakdown title="By category" subtitle="Select a category to see its guests and filter by invited status" rows={categoryRows} statusFilter={categoryStatusFilter} onStatusFilterChange={setCategoryStatusFilter} />
+      <BarBreakdown title="By category" subtitle="Counts show guest entries matching the selected invitation status" rows={categoryRows} statusFilter={categoryStatusFilter} onStatusFilterChange={setCategoryStatusFilter} />
       <BarBreakdown title="By list label" subtitle="Expected attendees by optional custom label" rows={listLabelRows} statusFilter="all" onStatusFilterChange={() => undefined} showFilter={false} />
     </Box>
     {guests.length === 0 && <Paper sx={{ ...cardSx, p: 2.4, borderRadius: 3, textAlign: 'center' }}><Typography variant="h6">A lovely celebration begins with a list.</Typography><Typography variant="body2" color="text.secondary">Head to Guest list to add your first guest or household.</Typography></Paper>}
