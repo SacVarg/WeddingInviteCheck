@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Box, Chip, Collapse, FormControl, InputLabel, MenuItem, Paper, Select, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
-import { ExpandLess, ExpandMore, GroupsOutlined, PeopleAltOutlined, CheckCircleOutline, MailOutline } from '@mui/icons-material';
+import { ExpandLess, ExpandMore, GroupsOutlined, PeopleAltOutlined, MailOutline } from '@mui/icons-material';
 import { cardSx } from '../theme/createAppTheme';
 import { calculateGuestStats, expectedAttendees } from '../utils/guestStats';
 import type { Guest, GuestCategory, GuestListLabel, GuestStatus } from '../types';
@@ -24,8 +24,8 @@ function BarBreakdown({ title, subtitle, rows, statusFilter, onStatusFilterChang
   const [expanded, setExpanded] = useState<string[]>([]);
   const max = Math.max(1, ...rows.map((r) => r.value));
   const toggle = (label: string) => setExpanded((current) => current.includes(label) ? current.filter((item) => item !== label) : [...current, label]);
-  const statusLabel = (status: GuestStatus) => status === 'confirmed' ? 'Confirmed' : status === 'declined' ? 'Declined' : status === 'invited' ? 'Awaiting response' : 'Not invited';
-  const statusColor = (status: GuestStatus): 'success' | 'error' | 'primary' | 'default' => status === 'confirmed' ? 'success' : status === 'declined' ? 'error' : status === 'invited' ? 'primary' : 'default';
+  const statusLabel = (status: GuestStatus) => status === 'invited' ? 'Invited' : 'Not invited';
+  const statusColor = (status: GuestStatus): 'primary' | 'default' => status === 'invited' ? 'primary' : 'default';
   return <Paper sx={{ ...cardSx, p: { xs: 2, sm: 2.5 }, borderRadius: 3, height: '100%' }}>
     <Typography variant="h6">{title}</Typography><Typography variant="caption" color="text.secondary">{subtitle}</Typography>
     {showFilter !== false && <FormControl size="small" fullWidth sx={{ mt: 1.8, mb: .4 }}>
@@ -33,9 +33,7 @@ function BarBreakdown({ title, subtitle, rows, statusFilter, onStatusFilterChang
       <Select labelId="category-status-filter-label" value={statusFilter} label="Invitation status" onChange={(event) => onStatusFilterChange(event.target.value as StatusFilter)}>
         <MenuItem value="all">All guests</MenuItem>
         <MenuItem value="not_invited">Not invited</MenuItem>
-        <MenuItem value="invited">Invited / awaiting response</MenuItem>
-        <MenuItem value="confirmed">Confirmed</MenuItem>
-        <MenuItem value="declined">Declined</MenuItem>
+        <MenuItem value="invited">Invited</MenuItem>
       </Select>
     </FormControl>}
     {rows.length ? <Stack spacing={1.4} sx={{ mt: 1.2 }}>{rows.map((row) => {
@@ -87,9 +85,7 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
   }).filter((row) => row.guests.length > 0).sort((a,b) => b.value - a.value);
   const sentGuests = guests.filter((guest) => guest.status !== 'not_invited');
   const pendingGuests = guests.filter((guest) => guest.status === 'not_invited');
-  const awaitingResponse = guests.filter((guest) => guest.status === 'invited');
-  const confirmedGuests = guests.filter((guest) => guest.status === 'confirmed');
-  const declinedGuests = guests.filter((guest) => guest.status === 'declined');
+  const invitedGuests = guests.filter((guest) => guest.status === 'invited');
   const sentAttendees = sentGuests.reduce((total, guest) => total + expectedAttendees(guest), 0);
   const listLabelRows = listLabels.map((label) => {
     const labelGuests = guests.filter((guest) => guest.listLabel === label.id);
@@ -100,19 +96,19 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' }, gap: 1.4 }}>
       <StatCard label="Guest entries" value={stats.entries} caption="Guests & households" icon={<GroupsOutlined />} />
       <StatCard label="Expected attendees" value={stats.expected} caption="Estimated headcount" icon={<PeopleAltOutlined />} />
-      <StatCard label="Confirmed entries" value={stats.confirmed} caption="Guests marked confirmed" icon={<CheckCircleOutline />} />
       <StatCard label="Invited entries" value={stats.invited} caption="Marked as invited" icon={<MailOutline />} />
+      <StatCard label="Not invited" value={stats.notInvited} caption="Still to invite" icon={<GroupsOutlined />} />
     </Box>
-    <Box><Typography variant="h5" sx={{ mb: .4 }}>Invitation report</Typography><Typography variant="body2" color="text.secondary">A clear view of invitations sent, responses and guests still to invite.</Typography></Box>
+    <Box><Typography variant="h5" sx={{ mb: .4 }}>Invitation report</Typography><Typography variant="body2" color="text.secondary">A simple view of who has been invited and who is still to invite.</Typography></Box>
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' }, gap: 1.4 }}>
       <StatCard label="Invitations sent" value={sentGuests.length} caption={sentAttendees.toLocaleString() + " expected attendees"} icon={<MailOutline />} />
       <StatCard label="Not yet invited" value={pendingGuests.length} caption="Guest entries still to invite" icon={<GroupsOutlined />} />
-      <StatCard label="Confirmed" value={confirmedGuests.length} caption={confirmedGuests.reduce((n,g)=>n+expectedAttendees(g),0).toLocaleString() + " expected attendees"} icon={<CheckCircleOutline />} />
-      <StatCard label="Awaiting response" value={awaitingResponse.length} caption={declinedGuests.length + " declined"} icon={<PeopleAltOutlined />} />
+      <StatCard label="Invited" value={invitedGuests.length} caption={invitedGuests.reduce((n,g)=>n+expectedAttendees(g),0).toLocaleString() + " expected attendees"} icon={<MailOutline />} />
+      <StatCard label="Not invited" value={pendingGuests.length} caption="Guest entries still to invite" icon={<GroupsOutlined />} />
     </Box>
     <Paper sx={{ ...cardSx, p: { xs: 2, sm: 2.5 }, borderRadius: 3 }}>
       <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }} spacing={1}>
-        <Box><Typography variant="h6">Invited guest list</Typography><Typography variant="caption" color="text.secondary">Everyone sent an invitation, including those who have replied.</Typography></Box>
+        <Box><Typography variant="h6">Invited guest list</Typography><Typography variant="caption" color="text.secondary">Everyone marked as invited.</Typography></Box>
         <Chip color="primary" variant="outlined" label={sentGuests.length + " invited entries"} />
       </Stack>
       {sentGuests.length ? <Stack spacing={0} sx={{ mt: 1.8 }}>
@@ -121,12 +117,12 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
             <Typography variant="body2" fontWeight={700} noWrap>{guest.name}</Typography>
             <Typography variant="caption" color="text.secondary">{expectedAttendees(guest)} expected attendees{guest.listLabel ? " · " + (listLabels.find((label)=>label.id===guest.listLabel)?.name ?? guest.listLabel) : ""}</Typography>
           </Box>
-          <Chip size="small" label={guest.status==="confirmed"?"Confirmed":guest.status==="declined"?"Declined":"Awaiting response"} color={guest.status==="confirmed"?"success":guest.status==="declined"?"error":"primary"} variant="outlined" />
+          <Chip size="small" label="Invited" color="primary" variant="outlined" />
         </Box>)}
       </Stack> : <Typography variant="body2" color="text.secondary" sx={{ mt:2 }}>No invitations have been sent yet. Mark a guest as invited in the Guest list and they will appear here.</Typography>}
     </Paper>
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.15fr .85fr' }, gap: 1.5 }}>
-      <BarBreakdown title="By category" subtitle="Select a category to see its guests and filter by invitation status" rows={categoryRows} statusFilter={categoryStatusFilter} onStatusFilterChange={setCategoryStatusFilter} />
+      <BarBreakdown title="By category" subtitle="Select a category to see its guests and filter by invited status" rows={categoryRows} statusFilter={categoryStatusFilter} onStatusFilterChange={setCategoryStatusFilter} />
       <BarBreakdown title="By list label" subtitle="Expected attendees by optional custom label" rows={listLabelRows} statusFilter="all" onStatusFilterChange={() => undefined} showFilter={false} />
     </Box>
     {guests.length === 0 && <Paper sx={{ ...cardSx, p: 2.4, borderRadius: 3, textAlign: 'center' }}><Typography variant="h6">A lovely celebration begins with a list.</Typography><Typography variant="body2" color="text.secondary">Head to Guest list to add your first guest or household.</Typography></Paper>}
