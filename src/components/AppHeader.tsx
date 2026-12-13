@@ -12,7 +12,7 @@ export function AppHeader({ title, name, mode, onModeToggle, onLeave, onExport, 
     <AppBar position="sticky" elevation={0} color="transparent" className="app-header">
       <Toolbar disableGutters className="header-toolbar">
         <Stack direction="row" alignItems="center" spacing={1.5} sx={{ minWidth: 0 }}>
-          <Box className="brand-mark">M<span>&</span>G</Box>
+          <Box className="brand-mark"><span className="brand-initials">M<span>&</span>G</span></Box>
           <Box sx={{ minWidth: 0 }}>
             <Typography className="brand-title" noWrap>{title}</Typography>
             <Typography variant="caption" color="text.secondary" noWrap>THE WEDDING GUEST LIST</Typography>
