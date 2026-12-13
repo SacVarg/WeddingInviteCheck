@@ -105,7 +105,7 @@ export function GuestDialog({ open, guest, guests, categories, listLabels, onClo
           <TextField label="Guest or household name" value={name} onChange={(e) => { setName(e.target.value); setDuplicateMatches([]); }} autoFocus placeholder="e.g. The Thomas family" />
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
             <FormControl fullWidth size="small"><InputLabel>Guest category</InputLabel><Select value={category} label="Guest category" onChange={(e) => setCategory(e.target.value)}>{categories.map((item) => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}</Select></FormControl>
-            <FormControl fullWidth size="small"><InputLabel>Invitation status</InputLabel><Select value={status} label="Invitation status" onChange={(e) => setStatus(e.target.value as GuestStatus)}><MenuItem value="not_invited">Not invited</MenuItem><MenuItem value="invited">Invited</MenuItem><MenuItem value="confirmed">Confirmed</MenuItem><MenuItem value="declined">Declined</MenuItem></Select></FormControl>
+            <FormControl fullWidth size="small"><InputLabel>Invitation status</InputLabel><Select value={status} label="Invitation status" onChange={(e) => setStatus(e.target.value as GuestStatus)}><MenuItem value="not_invited">Not invited</MenuItem><MenuItem value="invited">Invited</MenuItem></Select></FormControl>
           </Stack>
           <Stack direction="row" spacing={1} alignItems="center">
             <TextField fullWidth label="Add a guest category" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void addCategory(); } }} />

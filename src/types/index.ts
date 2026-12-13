@@ -1,4 +1,4 @@
-export type GuestStatus = 'not_invited' | 'invited' | 'confirmed' | 'declined';
+export type GuestStatus = 'not_invited' | 'invited';
 export interface Guest {
   id: string; name: string; category: string; status: GuestStatus;
   expectedCount: number;
