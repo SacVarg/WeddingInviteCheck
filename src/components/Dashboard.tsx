@@ -16,8 +16,8 @@ function StatCard({ label, value, caption, icon }: { label: string; value: numbe
     <Typography variant="caption" color="text.secondary">{caption}</Typography>
   </Paper>;
 }
-function BarBreakdown({ title, subtitle, rows, statusFilter, onStatusFilterChange }: {
-  title: string; subtitle: string; showFilter?: boolean;
+function BarBreakdown({ title, subtitle, rows, statusFilter, onStatusFilterChange, showFilter }: {
+  title: string; subtitle: string;
   rows: { label: string; value: number; color?: string; guests: Guest[] }[];
   statusFilter: StatusFilter; onStatusFilterChange: (value: StatusFilter) => void; showFilter?: boolean;
 }) {
