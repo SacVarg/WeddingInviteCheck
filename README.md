@@ -98,9 +98,10 @@ The workflow grants `contents: read`, `pages: write`, and `id-token: write`, ins
 1. The first person opens the site and sees **Create your family space**. Set the wedding title and choose a six-digit PIN. Only one family space can be created while the setup marker exists; everyone else sees **Enter your PIN**.
 2. Enter the PIN twice to confirm. Avoid easy PINs such as repeated digits or counting sequences. Share this PIN with your family; there are no accounts or roles.
 3. On every other device, enter the same six digits on the **Enter your PIN** screen. The app opens the space as soon as all six digits are entered.
-4. The first time on each device, enter a display name such as Bride, Sister, or Mom. The name is saved in that browser and appears as the added-by label. It can be changed in **Settings**.
-5. Add guests or households, update invitation status and headcounts, and use the overview and list filters to coordinate together. Changes sync live through Firestore listeners.
-6. Use **Export guest list to CSV** from the header menu or Settings to keep a spreadsheet copy.
+4. After entering the PIN, everyone goes straight to the same guest list. There is no first-time identity or role prompt; anyone in the family can add, edit, or remove entries.
+5. When adding a guest, choose an existing guest category (such as Relatives or Colleagues). You can also optionally choose a custom **List label** such as “Bride’s list” or “Dad’s guests”. Create your own labels in Settings or while adding a guest. List labels are organisational only and never control who can edit entries.
+6. Before saving a name, the app checks for exact and likely spelling duplicates and shows possible matches. This is a warning, not a hard block: confirm **Add anyway** if similar names belong to different people.
+7. Update invitation status and headcounts, and use the overview and list filters to coordinate together. Changes sync live through Firestore listeners. Use **Export guest list to CSV** from the header menu or Settings to keep a spreadsheet copy.
 
 The app has **one shared family space only**. The PIN is intentionally the shared capability: **anyone with the PIN has full access to the space**, including reading and changing the guest list. A six-digit PIN is a convenience lock, not strong security. Share it only with people you trust. Leaving a space only clears its saved space ID on the current device; it does not delete the shared data. When “Remember me on this device” is on (the default), only the SHA-256-derived space ID is saved in local storage, never the PIN.
 
