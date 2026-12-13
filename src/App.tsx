@@ -59,7 +59,7 @@ function WorkspaceRoute({code,mode,toggleMode,leave}:{code:string;mode:'light'|'
     await saveGuest(code,{
       name:guest.name,category:guest.category,status:inviting?'invited':'not_invited',
       expectedCount:Number(guest.expectedCount)||Number(guest.partySize)||0,phone:guest.phone,notes:guest.notes,
-      addedBy:guest.addedBy ?? '',listLabel:guest.listLabel ?? '',
+      listLabel:guest.listLabel ?? '',
     },guest);
     setSnackbar(inviting?`${guest.name} marked as invited.`:`${guest.name} marked as not invited.`);
   };
