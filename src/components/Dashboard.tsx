@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Chip, Collapse, FormControl, InputLabel, MenuItem, Paper, Select, Stack, Typography } from '@mui/material';
+import { Box, Chip, Collapse, FormControl, InputLabel, MenuItem, Paper, Pagination, Select, Stack, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 import { ExpandLess, ExpandMore, GroupsOutlined, PeopleAltOutlined, MailOutline } from '@mui/icons-material';
 import { cardSx } from '../theme/createAppTheme';
@@ -73,6 +73,8 @@ function BarBreakdown({ title, subtitle, rows, statusFilter, onStatusFilterChang
 }
 export function Dashboard({ guests, categories, listLabels }: Props) {
   const [categoryStatusFilter, setCategoryStatusFilter] = useState<StatusFilter>('all');
+  const [invitedPage, setInvitedPage] = useState(1);
+  const invitedPageSize = 10;
   const stats = calculateGuestStats(guests);
   const categoryRows = categories.map((category) => {
     const categoryGuests = guests.filter((guest) => guest.category === category.id);
@@ -88,6 +90,8 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
   }).filter((row) => row.value > 0).sort((a,b) => b.value - a.value || a.label.localeCompare(b.label));
   const invitedGuests = guests.filter((guest) => guest.status === 'invited');
   const pendingGuests = guests.filter((guest) => guest.status === 'not_invited');
+  const invitedPageCount = Math.max(1, Math.ceil(invitedGuests.length / invitedPageSize));
+  const visibleInvitedGuests = invitedGuests.slice((invitedPage - 1) * invitedPageSize, invitedPage * invitedPageSize);
   const sentAttendees = invitedGuests.reduce((total, guest) => total + expectedAttendees(guest), 0);
   const listLabelRows = listLabels.map((label) => {
     const labelGuests = guests.filter((guest) => guest.listLabel === label.id);
@@ -112,7 +116,7 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
         <Chip color="primary" variant="outlined" label={invitedGuests.length + " invited entries"} />
       </Stack>
       {invitedGuests.length ? <Stack spacing={0} sx={{ mt: 1.8 }}>
-        {invitedGuests.slice().sort((a,b)=>a.name.localeCompare(b.name)).map((guest)=> <Box key={guest.id} sx={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:1.5, py:1.25, borderTop:1, borderColor:"divider" }}>
+        {visibleInvitedGuests.slice().sort((a,b)=>a.name.localeCompare(b.name)).map((guest)=> <Box key={guest.id} sx={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:1.5, py:1.25, borderTop:1, borderColor:"divider" }}>
           <Box sx={{ minWidth:0, flex:1 }}>
             <Typography variant="body2" fontWeight={700} noWrap>{guest.name}</Typography>
             <Typography variant="caption" color="text.secondary">{expectedAttendees(guest)} expected attendees{guest.listLabel ? " · " + (listLabels.find((label)=>label.id===guest.listLabel)?.name ?? guest.listLabel) : ""}</Typography>
@@ -120,6 +124,12 @@ export function Dashboard({ guests, categories, listLabels }: Props) {
           <Chip size="small" label="Invited" color="primary" variant="outlined" />
         </Box>)}
       </Stack> : <Typography variant="body2" color="text.secondary" sx={{ mt:2 }}>No invitations have been sent yet. Mark a guest as invited in the Guest list and they will appear here.</Typography>}
+      {invitedGuests.length > invitedPageSize && <Stack direction={{ xs: 'column', sm: 'row' }} alignItems="center" justifyContent="space-between" spacing={1.2} sx={{ mt: 1.5, pt: 1.5, borderTop: 1, borderColor: 'divider' }}>
+        <Typography variant="caption" color="text.secondary">
+          Showing {(invitedPage - 1) * invitedPageSize + 1}–{Math.min(invitedPage * invitedPageSize, invitedGuests.length)} of {invitedGuests.length} invited entries
+        </Typography>
+        <Pagination count={invitedPageCount} page={Math.min(invitedPage, invitedPageCount)} onChange={(_, page) => setInvitedPage(page)} color="primary" size="small" shape="rounded" />
+      </Stack>}
     </Paper>
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.15fr .85fr' }, gap: 1.5 }}>
       <BarBreakdown title="By category" subtitle="Counts show guest entries matching the selected invitation status" rows={categoryRows} statusFilter={categoryStatusFilter} onStatusFilterChange={setCategoryStatusFilter} />
