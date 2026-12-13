@@ -19,7 +19,7 @@ export function useWeddingData(code: string): WeddingData {
       const next = snapshot.docs.map((item) => {
         const data = item.data();
         // Older records may have confirmed/declined values. Both now map to the single Invited state.
-        const status = data.status === 'not_invited' ? 'not_invited' : 'invited';
+        const status = data.status === 'not_invited' ? 'not_invited' : data.status === 'invited' || data.status === 'confirmed' || data.status === 'declined' ? 'invited' : 'not_invited';
         return { id: item.id, ...data, status } as Guest;
       });
       next.sort((a, b) => a.name.localeCompare(b.name)); setGuests(next); setLoading(false);
