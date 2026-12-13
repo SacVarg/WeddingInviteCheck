@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, IconButton, InputLabel, MenuItem, Select, Stack, TextField, Typography } from '@mui/material';
 import { Add, Close } from '@mui/icons-material';
 import type { Guest, GuestCategory, GuestInput, GuestListLabel, GuestStatus } from '../types';
@@ -45,7 +45,6 @@ export function GuestDialog({ open, guest, guests, categories, listLabels, onClo
   const [newListLabel, setNewListLabel] = useState('');
   const [saving, setSaving] = useState(false); const [error, setError] = useState('');
   const [duplicateMatches, setDuplicateMatches] = useState<Guest[]>([]);
-  const labelNames = useMemo(() => new Map(listLabels.map((label) => [label.id, label.name])), [listLabels]);
   useEffect(() => {
     if (!open) return;
     setName(guest?.name ?? ''); setCategory(guest?.category ?? categories[0]?.id ?? '');
