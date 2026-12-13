@@ -2,35 +2,42 @@ import { useState } from 'react';
 import { Button, Divider, Paper, Stack, TextField, Typography } from '@mui/material';
 import { Logout, Add } from '@mui/icons-material';
 import { cardSx } from '../theme/createAppTheme';
-import type { GuestCategory } from '../types';
+import type { GuestCategory, GuestListLabel } from '../types';
 interface Props {
-  name: string; categories: GuestCategory[];
-  onNameChange: (name:string) => void; onAddCategory: (name:string) => Promise<void>;
+  categories: GuestCategory[]; listLabels: GuestListLabel[];
+  onAddCategory: (name:string) => Promise<void>; onAddListLabel: (name:string) => Promise<void>;
   onExport: () => void; onLeave: () => void;
 }
-export function SettingsPanel({ name, categories, onNameChange, onAddCategory, onExport, onLeave }: Props) {
-  const [displayName, setDisplayName] = useState(name);
+export function SettingsPanel({ categories, listLabels, onAddCategory, onAddListLabel, onExport, onLeave }: Props) {
   const [categoryName, setCategoryName] = useState('');
+  const [labelName, setLabelName] = useState('');
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
-  const saveName = () => { if (displayName.trim()) { onNameChange(displayName.trim()); setNotice('Your name has been updated.'); } };
   const addCategory = async () => {
     if (!categoryName.trim()) return;
     setSaving(true);
-    try { await onAddCategory(categoryName); setCategoryName(''); setNotice('Category added to your shared list.'); }
+    try { await onAddCategory(categoryName); setCategoryName(''); setNotice('Guest category added.'); }
     catch (e) { setNotice(e instanceof Error ? e.message : 'Could not add category.'); }
     finally { setSaving(false); }
   };
+  const addLabel = async () => {
+    if (!labelName.trim()) return;
+    setSaving(true);
+    try { await onAddListLabel(labelName); setLabelName(''); setNotice('Custom list label added.'); }
+    catch (e) { setNotice(e instanceof Error ? e.message : 'Could not add label.'); }
+    finally { setSaving(false); }
+  };
   return <Stack spacing={2.5}>
-    <Stack spacing={.3}><Typography variant="overline" color="secondary.main" letterSpacing={1.5}>MAKE IT YOURS</Typography><Typography variant="h4">Space settings</Typography><Typography variant="body2" color="text.secondary">A few small details for your family’s shared space.</Typography></Stack>
+    <Stack spacing={.3}><Typography variant="overline" color="secondary.main" letterSpacing={1.5}>MAKE IT YOURS</Typography><Typography variant="h4">Space settings</Typography><Typography variant="body2" color="text.secondary">Manage shared categories and optional labels for your family’s guest list.</Typography></Stack>
     <Paper sx={{ ...cardSx, p: { xs: 2, sm: 2.7 } }}>
-      <Typography variant="h6" sx={{ mb: .5 }}>Your details</Typography><Typography variant="body2" color="text.secondary" sx={{ mb: 1.8 }}>This name appears beside the guests and changes you add.</Typography>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}><TextField label="Your name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} /><Button variant="outlined" onClick={saveName} disabled={!displayName.trim() || displayName.trim() === name}>Save name</Button></Stack>
+      <Typography variant="h6" sx={{ mb: .5 }}>Guest categories</Typography><Typography variant="body2" color="text.secondary" sx={{ mb: 1.8 }}>These organise guests into groups such as relatives, neighbours or colleagues.</Typography>
+      <Stack direction="row" flexWrap="wrap" useFlexGap spacing={.8} sx={{ mb: 2 }}>{categories.map((c) => <Typography key={c.id} variant="caption" className="category-pill"><span style={{ background: c.color }} />{c.name}</Typography>)}</Stack>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}><TextField label="New guest category" value={categoryName} onChange={(e) => setCategoryName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void addCategory(); } }} /><Button startIcon={<Add />} variant="outlined" onClick={() => void addCategory()} disabled={!categoryName.trim() || saving}>Add category</Button></Stack>
     </Paper>
     <Paper sx={{ ...cardSx, p: { xs: 2, sm: 2.7 } }}>
-      <Typography variant="h6" sx={{ mb: .5 }}>Guest categories</Typography><Typography variant="body2" color="text.secondary" sx={{ mb: 1.8 }}>Add categories that make sense for your family. Everyone sees the same choices.</Typography>
-      <Stack direction="row" flexWrap="wrap" useFlexGap spacing={.8} sx={{ mb: 2 }}>{categories.map((c) => <Typography key={c.id} variant="caption" className="category-pill"><span style={{ background: c.color }} />{c.name}</Typography>)}</Stack>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}><TextField label="New category name" value={categoryName} onChange={(e) => setCategoryName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void addCategory(); } }} /><Button startIcon={<Add />} variant="outlined" onClick={() => void addCategory()} disabled={!categoryName.trim() || saving}>Add category</Button></Stack>
+      <Typography variant="h6" sx={{ mb: .5 }}>Optional list labels</Typography><Typography variant="body2" color="text.secondary" sx={{ mb: 1.8 }}>Create your own labels, such as “Bride’s list”, “Dad’s guests” or “Office friends”. These labels are optional and never restrict who can edit a guest.</Typography>
+      <Stack direction="row" flexWrap="wrap" useFlexGap spacing={.8} sx={{ mb: 2 }}>{listLabels.length ? listLabels.map((label) => <Typography key={label.id} variant="caption" className="category-pill">{label.name}</Typography>) : <Typography variant="caption" color="text.secondary">No custom labels yet.</Typography>}</Stack>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}><TextField label="New custom label" value={labelName} onChange={(e) => setLabelName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void addLabel(); } }} /><Button startIcon={<Add />} variant="outlined" onClick={() => void addLabel()} disabled={!labelName.trim() || saving}>Add label</Button></Stack>
     </Paper>
     <Paper sx={{ ...cardSx, p: { xs: 2, sm: 2.7 } }}>
       <Typography variant="h6" sx={{ mb: .5 }}>Your list, your copy</Typography><Typography variant="body2" color="text.secondary" sx={{ mb: 1.8 }}>Download a spreadsheet-friendly copy of the complete guest list.</Typography>
