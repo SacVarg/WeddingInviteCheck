@@ -39,7 +39,7 @@ function WorkspaceRoute({code,mode,toggleMode,leave}:{code:string;mode:'light'|'
   const data=useWeddingData(code);
   const [tab,setTab]=useState(0); const [snackbar,setSnackbar]=useState('');
   const {guests,categories,listLabels,title,loading,error}=data;
-  const exportCsv=()=>downloadGuestCsv(guests,categories,title);
+  const exportCsv=()=>downloadGuestCsv(guests,categories,title,listLabels);
   const updateGuest=async(guest:GuestInput,existing?:Guest)=>{
     await saveGuest(code,guest,existing);
     setSnackbar(existing?'Guest details updated.':'Guest added to your shared list.');
