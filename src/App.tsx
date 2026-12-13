@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Box, Button, Paper, Snackbar, Tab, Tabs, Typography, CssBaseline, ThemeProvider } from '@mui/material';
+import { Alert, Box, Paper, Snackbar, Tab, Tabs, Typography, CssBaseline, ThemeProvider } from '@mui/material';
 import { DashboardOutlined, GroupsOutlined, SettingsOutlined } from '@mui/icons-material';
 import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { useAuth } from './hooks/useAuth';
@@ -75,7 +75,7 @@ function WorkspaceRoute({code,mode,toggleMode,leave}:{code:string;mode:'light'|'
         </Tabs>
       </Box>
       {loading?<LoadingScreen label="Bringing your family’s guest list together…"/>:error?<Alert severity="error" sx={{borderRadius:3}}>{error}</Alert>:<>
-        {tab===0&&<Dashboard guests={guests} categories={categories}/>}
+        {tab===0&&<Dashboard guests={guests} categories={categories} listLabels={listLabels}/>}
         {tab===1&&<GuestList guests={guests} categories={categories} listLabels={listLabels} onSave={updateGuest} onDelete={removeGuest} onAddCategory={addCategory} onAddListLabel={addListLabel} onQuickToggle={quickToggle}/>}
         {tab===2&&<SettingsPanel categories={categories} listLabels={listLabels} onAddCategory={addCategory} onAddListLabel={addListLabel} onExport={exportCsv} onLeave={leave}/>}
       </>}
